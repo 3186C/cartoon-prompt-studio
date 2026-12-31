@@ -3,84 +3,214 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cartoon Prompt Studio</title>
+<title>3D Cartoon Prompt Studio</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
-body{font-family:Arial;margin:0;background:#111827;color:#fff;text-align:center;padding:20px}
-h1{color:#ffd700}
-input{width:92%;max-width:650px;padding:15px;border-radius:12px;border:0;font-size:16px}
-button{background:#ffd700;border:0;padding:14px 20px;margin:10px 5px;border-radius:12px;font-weight:bold}
-canvas{width:92%;max-width:720px;background:#87ceeb;border-radius:16px;margin-top:15px}
-a{color:#ffd700;font-weight:bold}
+body{font-family:Arial;margin:0;background:#0f172a;color:white;text-align:center;padding:16px}
+h1{color:#ffd700;margin:8px}
+input,select{width:92%;max-width:680px;padding:14px;border-radius:12px;border:0;font-size:16px;margin:6px}
+button{background:#ffd700;border:0;padding:14px 18px;margin:6px;border-radius:12px;font-weight:bold}
+#scene{width:96%;max-width:900px;height:520px;margin:12px auto;border-radius:18px;overflow:hidden;background:#87ceeb}
+a{color:#ffd700;font-weight:bold;font-size:18px}
 </style>
 </head>
 <body>
-<h1>🎬 Cartoon Prompt Studio</h1>
-<p>Type your idea and generate a cartoon video</p>
-<input id="prompt" value="A happy cat dancing in the rain in a village">
+<h1>🎬 3D Cartoon Prompt Studio</h1>
+<p>Type an animal or bird idea in English or Kiswahili</p>
+<input id="prompt" value="an eagle flying over a mountain">
+<select id="lang">
+<option value="en">Talk in English</option>
+<option value="sw">Ongea kwa Kiswahili</option>
+</select>
 <br>
-<button onclick="generate()">Generate Cartoon</button>
-<button onclick="downloadVideo()">Download Video</button>
+<button onclick="generate()">Generate 3D Cartoon</button>
+<button onclick="talk()">🗣️ Make Animal Talk</button>
+<button onclick="downloadVideo()">⬇ Download Video</button>
 <p id="status"></p>
-<canvas id="c" width="1280" height="720"></canvas>
+<div id="scene"></div>
 <p id="download"></p>
 <script>
-const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
-let start=Date.now(),promptText='';
-function character(p){
- if(p.includes('dog'))return'🐶';
- if(p.includes('lion'))return'🦁';
- if(p.includes('elephant'))return'🐘';
- if(p.includes('girl'))return'👧🏾';
- if(p.includes('boy')||p.includes('teacher'))return'👦🏾';
- if(p.includes('rabbit'))return'🐰';
- return'🐱';
+const animals={
+cat:{c:0xf59e0b,sw:'paka',en:'Hello! I am a cat. Meow!',swt:'Habari! Mimi ni paka. Meow!'},
+dog:{c:0x92400e,sw:'mbwa',en:'Hello! I am a dog. Woof woof!',swt:'Habari! Mimi ni mbwa. Woof woof!'},
+cow:{c:0xffffff,sw:'ngombe',en:'Hello! I am a cow. Moo!',swt:'Habari! Mimi ni ngombe. Moo!'},
+goat:{c:0xd6d3d1,sw:'mbuzi',en:'Hello! I am a goat. Maa!',swt:'Habari! Mimi ni mbuzi. Maa!'},
+sheep:{c:0xf5f5f4,sw:'kondoo',en:'Hello! I am a sheep. Baa!',swt:'Habari! Mimi ni kondoo. Baa!'},
+pig:{c:0xf9a8d4,sw:'nguruwe',en:'Hello! I am a pig. Oink!',swt:'Habari! Mimi ni nguruwe. Oink!'},
+donkey:{c:0x9ca3af,sw:'punda',en:'Hello! I am a donkey!',swt:'Habari! Mimi ni punda!'},
+horse:{c:0x78350f,sw:'farasi',en:'Hello! I am a horse!',swt:'Habari! Mimi ni farasi!'},
+rabbit:{c:0xe5e7eb,sw:'sungura',en:'Hello! I am a rabbit!',swt:'Habari! Mimi ni sungura!'},
+lion:{c:0xd97706,sw:'simba',en:'Hello! I am a lion. Roar!',swt:'Habari! Mimi ni simba. Roar!'},
+elephant:{c:0x9ca3af,sw:'tembo',en:'Hello! I am an elephant!',swt:'Habari! Mimi ni tembo!'},
+giraffe:{c:0xfacc15,sw:'twiga',en:'Hello! I am a giraffe!',swt:'Habari! Mimi ni twiga!'},
+zebra:{c:0xf8fafc,sw:'punda milia',en:'Hello! I am a zebra!',swt:'Habari! Mimi ni punda milia!'},
+hippo:{c:0x94a3b8,sw:'kiboko',en:'Hello! I am a hippo!',swt:'Habari! Mimi ni kiboko!'},
+crocodile:{c:0x16a34a,sw:'mamba',en:'Hello! I am a crocodile!',swt:'Habari! Mimi ni mamba!'},
+monkey:{c:0xa16207,sw:'tumbili',en:'Hello! I am a monkey!',swt:'Habari! Mimi ni tumbili!'},
+shark:{c:0x64748b,sw:'papa',en:'Hello! I am a baby shark in the big ocean!',swt:'Habari! Mimi ni papa mtoto baharini!'},
+fish:{c:0xfb923c,sw:'samaki',en:'Hello! I am a fish!',swt:'Habari! Mimi ni samaki!'},
+snake:{c:0x22c55e,sw:'nyoka',en:'Hello! I am a snake. Sss!',swt:'Habari! Mimi ni nyoka. Sss!'},
+leopard:{c:0xf59e0b,sw:'chui',en:'Hello! I am a leopard!',swt:'Habari! Mimi ni chui!'},
+buffalo:{c:0x44403c,sw:'nyati',en:'Hello! I am a buffalo!',swt:'Habari! Mimi ni nyati!'},
+rhino:{c:0xa8a29e,sw:'kifaru',en:'Hello! I am a rhino!',swt:'Habari! Mimi ni kifaru!'},
+eagle:{c:0x78350f,bird:1,fly:1,sw:'tai',en:'Hello! I am an eagle. I fly high!',swt:'Habari! Mimi ni tai. Naruka juu sana!'},
+owl:{c:0x92400e,bird:1,fly:1,sw:'bundi',en:'Hello! I am an owl. Hoo hoo!',swt:'Habari! Mimi ni bundi. Hoo hoo!'},
+parrot:{c:0x22c55e,bird:1,fly:1,sw:'kasuku',en:'Hello! I am a parrot. I can talk!',swt:'Habari! Mimi ni kasuku. Ninaweza kuongea!'},
+flamingo:{c:0xec4899,bird:1,fly:1,sw:'heroe',en:'Hello! I am a flamingo!',swt:'Habari! Mimi ni heroe!'},
+ostrich:{c:0x44403c,bird:1,sw:'mbuni',en:'Hello! I am an ostrich. I run fast!',swt:'Habari! Mimi ni mbuni. Nakimbia haraka!'},
+penguin:{c:0x111827,bird:1,sw:'pengwini',en:'Hello! I am a penguin!',swt:'Habari! Mimi ni pengwini!'},
+dove:{c:0xf8fafc,bird:1,fly:1,sw:'njiwa',en:'Hello! I am a dove!',swt:'Habari! Mimi ni njiwa!'},
+crow:{c:0x111827,bird:1,fly:1,sw:'kunguru',en:'Hello! I am a crow. Caw caw!',swt:'Habari! Mimi ni kunguru. Caw caw!'},
+peacock:{c:0x2563eb,bird:1,sw:'tausi',en:'Hello! I am a peacock. Look at my feathers!',swt:'Habari! Mimi ni tausi. Angalia manyoya yangu!'},
+chicken:{c:0xffffff,bird:1,sw:'kuku',en:'Hello! I am a chicken!',swt:'Habari! Mimi ni kuku!'},
+duck:{c:0xfde047,bird:1,fly:1,sw:'bata',en:'Hello! I am a duck. Quack!',swt:'Habari! Mimi ni bata. Quack!'}
+};
+let scene,camera,renderer,animal,ground,mouth,wingL,wingR;
+let current='eagle',talking=false,audioCtx,audioDest;
+function init(){
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x87ceeb);
+ camera=new THREE.PerspectiveCamera(55,900/520,.1,100);
+ camera.position.set(0,3.2,9);
+ renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+ renderer.setSize(document.getElementById('scene').clientWidth,520);
+ document.getElementById('scene').appendChild(renderer.domElement);
+ scene.add(new THREE.AmbientLight(0xffffff,.8));
+ const sun=new THREE.DirectionalLight(0xffffff,1);
+ sun.position.set(5,10,6);scene.add(sun);animate();
 }
-function draw(){
- const p=promptText.toLowerCase(),t=(Date.now()-start)/1000;
- ctx.fillStyle=p.includes('night')?'#172554':'#87ceeb';
- ctx.fillRect(0,0,1280,720);
- ctx.font='90px Arial';
- ctx.fillText(p.includes('night')?'🌙':'☀️',1080,120);
- ctx.fillText('☁️ ☁️',120+Math.sin(t)*30,120);
- ctx.fillStyle='#22c55e';ctx.fillRect(0,540,1280,180);
- ctx.font='80px Arial';
- ctx.fillText(p.includes('village')?'🏠 🌳 🏠 🌳':'🌳 🌻 🌳 🌻',180,560);
- if(p.includes('rain')){
-  ctx.strokeStyle='#2563eb';ctx.lineWidth=4;
-  for(let i=0;i<70;i++){
-   let x=(i*47+t*300)%1280,y=(i*83+t*500)%720;
-   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-10,y+28);ctx.stroke();
-  }
+function mat(c){return new THREE.MeshStandardMaterial({color:c,roughness:.6});}
+function ball(c,x,y,z,sx,sy,sz){const m=new THREE.Mesh(new THREE.SphereGeometry(1,28,22),mat(c));m.position.set(x,y,z);m.scale.set(sx,sy,sz);return m;}
+function box(c,x,y,z,sx,sy,sz){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(c));m.position.set(x,y,z);return m;}
+function cone(c,x,y,z,r,h){const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,20),mat(c));m.position.set(x,y,z);return m;}
+function realisticBackground(prompt){
+ const text=encodeURIComponent(prompt+', realistic nature photography, beautiful landscape, no text');
+ const url='https://image.pollinations.ai/prompt/'+text+'?width=1280&height=720&nologo=true';
+ const loader=new THREE.TextureLoader();loader.setCrossOrigin('anonymous');
+ loader.load(url,function(tex){scene.background=tex;},undefined,function(){scene.background=new THREE.Color(0x87ceeb);});
+}
+function buildAnimal(name){
+ if(animal)scene.remove(animal);if(ground)scene.remove(ground);
+ animal=new THREE.Group();wingL=null;wingR=null;
+ const a=animals[name];
+ const water=(name=='shark'||name=='fish'||name=='crocodile'||name=='hippo'||name=='duck'||name=='flamingo'||name=='penguin');
+ ground=new THREE.Mesh(new THREE.PlaneGeometry(30,18,40,24),mat(water?0x0284c7:0x22c55e));
+ ground.rotation.x=-Math.PI/2;ground.position.y=-1.25;scene.add(ground);
+ animal.add(ball(a.c,0,0,0,1.55,.95,.9));
+ animal.add(ball(0xffffff,0,-.25,.55,1.05,.55,.45));
+ const headY=name=='giraffe'?1.9:(name=='ostrich'?1.8:.75);
+ animal.add(ball(name=='eagle'?0xffffff:a.c,1.55,headY,0,.72,.65,.62));
+ animal.add(ball(0x111111,1.95,headY+.18,.48,.1,.1,.1));
+ animal.add(ball(0x111111,1.95,headY+.18,-.48,.1,.1,.1));
+ mouth=ball(0x7f1d1d,2.18,headY-.22,0,.22,.08,.28);animal.add(mouth);
+ if(a.bird){
+  const beak=cone(name=='duck'?0xf97316:0xfacc15,2.35,headY-.05,0,.28,.7);
+  beak.rotation.z=-Math.PI/2;animal.add(beak);
+  wingL=box(a.c,-.1,.35,1.15,1.7,.12,1.15);
+  wingR=box(a.c,-.1,.35,-1.15,1.7,.12,1.15);
+  animal.add(wingL);animal.add(wingR);
+  for(let i=-2;i<=2;i++){const f=box(name=='peacock'?0x16a34a:a.c,-1.8,.25,i*.28,1.1,.1,.22);f.rotation.z=.45;f.rotation.y=i*.25;animal.add(f);}
+  animal.add(box(0xf97316,.25,-1.05,.3,.14,1,.14));
+  animal.add(box(0xf97316,.25,-1.05,-.3,.14,1,.14));
+  if(name=='ostrich'||name=='flamingo')animal.add(box(a.c,1.25,.8,0,.35,1.7,.35));
+  if(name=='chicken')animal.add(ball(0xdc2626,1.55,1.45,0,.35,.3,.2));
+  if(name=='owl'){animal.add(ball(0xffffff,2.05,.9,.32,.24,.24,.1));animal.add(ball(0xffffff,2.05,.9,-.32,.24,.24,.1));}
+ }else if(name=='shark'||name=='fish'){
+  animal.add(cone(a.c,-.1,.95,0,.45,1));
+  const tail=cone(a.c,-1.85,0,0,.65,1.1);tail.rotation.z=Math.PI/2;animal.add(tail);
+ }else if(name=='snake'){animal.scale.set(1.5,.45,.6);}
+ else{
+  [[-.9,-.45],[.9,-.45],[-.9,.45],[.9,.45]].forEach(p=>{animal.add(box(a.c,p[0],-1,p[1],.32,1,.32));});
+  const tail=box(a.c,-1.75,.25,0,.8,.16,.16);tail.rotation.z=.6;animal.add(tail);
  }
- let x=180+(t*90)%900;
- let y=500-Math.abs(Math.sin(t*5))*90;
- ctx.font='170px Arial';
- ctx.fillText(character(p),x,y);
- ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(140,620,1000,70);
- ctx.fillStyle='#fff';ctx.font='bold 34px Arial';ctx.textAlign='center';
- ctx.fillText(promptText,640,665);ctx.textAlign='left';
- requestAnimationFrame(draw);
+ if(name=='lion')animal.add(ball(0x92400e,1.35,.75,0,.88,.88,.82));
+ if(name=='elephant'){animal.add(box(a.c,2.25,.1,0,.3,1.3,.3));animal.add(ball(a.c,1.25,.85,.65,.15,.55,.55));animal.add(ball(a.c,1.25,.85,-.65,.15,.55,.55));}
+ if(name=='rabbit'||name=='donkey'){animal.add(box(a.c,1.35,1.75,.3,.22,1,.22));animal.add(box(a.c,1.35,1.75,-.3,.22,1,.22));}
+ if(name=='cow'||name=='goat'||name=='buffalo'||name=='rhino'){animal.add(cone(0xf5f5f4,1.35,1.45,.45,.16,.7));animal.add(cone(0xf5f5f4,1.35,1.45,-.45,.16,.7));}
+ if(name=='giraffe')animal.add(box(a.c,1.25,.8,0,.45,1.8,.45));
+ if(name=='zebra')for(let i=0;i<5;i++)animal.add(box(0x111111,-1+i*.5,.15,0,.18,1.55,1.75));
+ animal.position.y=a.fly?1.2:.25;scene.add(animal);
+}
+function findAnimal(text){
+ text=text.toLowerCase();
+ for(const name in animals){if(text.includes(name)||text.includes(animals[name].sw))return name;}
+ if(text.includes('ocean')||text.includes('bahari'))return 'shark';
+ if(text.includes('bird')||text.includes('ndege'))return 'parrot';
+ return 'cat';
+}
+function ensureAudio(){
+ if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();audioDest=audioCtx.createMediaStreamDestination();}
+ if(audioCtx.state=='suspended')audioCtx.resume();
+}
+function tone(f1,f2,dur,type='sine',vol=.25,delay=0){
+ ensureAudio();const t=audioCtx.currentTime+delay;
+ const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+ o.type=type;o.frequency.setValueAtTime(f1,t);
+ o.frequency.exponentialRampToValueAtTime(Math.max(f2,1),t+dur);
+ g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+ o.connect(g);g.connect(audioCtx.destination);g.connect(audioDest);
+ o.start(t);o.stop(t+dur);
+}
+function animalSound(name){
+ const a=animals[name];
+ if(a.bird){
+  if(name=='owl'){tone(350,300,.4);tone(350,300,.4,'sine',.25,.55);}
+  else if(name=='duck'){tone(350,220,.25,'sawtooth',.25);tone(350,220,.25,'sawtooth',.25,.35);}
+  else if(name=='crow'){tone(500,300,.25,'sawtooth',.25);tone(500,300,.25,'sawtooth',.25,.35);}
+  else if(name=='eagle'){tone(1400,900,.6,'sawtooth',.15);}
+  else{tone(1200,1800,.18);tone(1500,2100,.18,'sine',.2,.22);tone(1200,1900,.25,'sine',.2,.45);}
+ }
+ else if(name=='cat'){tone(700,1100,.35);tone(1100,600,.4,'sine',.25,.35);}
+ else if(name=='dog'){tone(180,90,.15,'square',.3);tone(180,90,.15,'square',.3,.25);}
+ else if(name=='lion'||name=='leopard'){tone(90,55,1.1,'sawtooth',.4);}
+ else if(name=='elephant'){tone(400,900,.8,'sawtooth',.25);}
+ else if(name=='cow'||name=='buffalo'){tone(160,110,.9,'sawtooth',.3);}
+ else if(name=='goat'||name=='sheep'){tone(600,500,.5,'square',.18);tone(650,500,.5,'square',.18,.45);}
+ else if(name=='pig'){tone(250,150,.2,'square',.3);tone(250,150,.2,'square',.3,.3);}
+ else if(name=='horse'||name=='donkey'){tone(500,900,.6,'sawtooth',.22);}
+ else if(name=='shark'||name=='fish'||name=='hippo'||name=='crocodile'){tone(300,90,.7,'sine',.3);tone(500,120,.6,'sine',.2,.25);}
+ else if(name=='snake'){tone(1800,2200,.8,'sine',.08);}
+ else{tone(500,800,.4);tone(800,500,.4,'sine',.2,.35);}
 }
 function generate(){
- promptText=document.getElementById('prompt').value;
- start=Date.now();
- document.getElementById('status').textContent='Generating: '+promptText;
+ const prompt=document.getElementById('prompt').value;
+ current=findAnimal(prompt);realisticBackground(prompt);
+ buildAnimal(current);animalSound(current);
+ document.getElementById('status').textContent='Generating realistic background + 3D '+current+'...';
+ setTimeout(talk,900);
 }
-generate();draw();
+function talk(){
+ const lang=document.getElementById('lang').value;
+ const text=lang=='sw'?animals[current].swt:animals[current].en;
+ const u=new SpeechSynthesisUtterance(text);
+ u.lang=lang=='sw'?'sw-KE':'en-US';u.rate=.9;u.pitch=1.15;
+ talking=true;u.onend=()=>talking=false;
+ speechSynthesis.cancel();speechSynthesis.speak(u);
+ document.getElementById('status').textContent=text;
+}
+function animate(){
+ requestAnimationFrame(animate);
+ const t=Date.now()/1000,a=animals[current];
+ if(animal){
+  const base=a&&a.fly?1.15:.25;
+  animal.position.y=base+Math.sin(t*(a&&a.fly?2.2:3))*.35;
+  animal.rotation.y=Math.sin(t*1.4)*.45;
+  animal.position.x=Math.sin(t*.8)*1.4;
+  if(wingL&&wingR){const flap=Math.sin(t*10)*.75;wingL.rotation.x=flap;wingR.rotation.x=-flap;}
+  if(mouth)mouth.scale.y=talking?.08+Math.abs(Math.sin(t*14))*.22:.08;
+ }
+ if(ground){const p=ground.geometry.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(p.getX(i)*1.2+t*3)*.08);p.needsUpdate=true;}
+ camera.lookAt(0,.4,0);renderer.render(scene,camera);
+}
 function downloadVideo(){
- const stream=canvas.captureStream(30);
- const rec=new MediaRecorder(stream,{mimeType:'video/webm'});
- let chunks=[];
+ ensureAudio();animalSound(current);
+ const stream=new MediaStream([...renderer.domElement.captureStream(30).getVideoTracks(),...audioDest.stream.getAudioTracks()]);
+ const rec=new MediaRecorder(stream,{mimeType:'video/webm'});let chunks=[];
  rec.ondataavailable=e=>chunks.push(e.data);
- rec.onstop=()=>{
-  const url=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));
-  document.getElementById('download').innerHTML=
-  `<a href="${url}" download="my-cartoon.webm">⬇ Download Your Cartoon Video</a>`;
- };
- rec.start();
- document.getElementById('status').textContent='Recording 6 seconds...';
+ rec.onstop=()=>{const url=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));document.getElementById('download').innerHTML=`<a href="${url}" download="3d-cartoon.webm">⬇ Download Your 3D Cartoon</a>`;};
+ rec.start();document.getElementById('status').textContent='Recording 6 seconds...';
  setTimeout(()=>rec.stop(),6000);
 }
+init();generate();
 </script>
 </body>
 </html>
