@@ -7,315 +7,499 @@
 <title>Cartoon Prompt Studio | Olunga the Storyman</title>
 
 <style>
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  font-family: Arial, sans-serif;
-  background: #101323;
-  color: white;
-}
-
-header {
-  text-align: center;
-  padding: 28px 15px;
-  background: linear-gradient(120deg,#171c3b,#542b87);
-}
-
-header h1 {
-  color: #ffd45c;
-  font-size: 30px;
-}
-
-header p {
-  margin-top: 10px;
-  color: #ddd;
-}
-
-.container {
-  max-width: 950px;
-  margin: 25px auto;
-  padding: 18px;
-}
-
-.panel {
-  background: #1d2238;
-  border: 1px solid #343b5c;
-  border-radius: 16px;
-  padding: 22px;
-  margin-bottom: 20px;
-}
-
-h2 {
-  color: #ffd45c;
-  margin-bottom: 16px;
-}
-
-label {
-  display: block;
-  margin: 15px 0 8px;
-  font-weight: bold;
-}
-
-input, textarea {
-  width: 100%;
-  padding: 13px;
-  border-radius: 9px;
-  border: 1px solid #555;
-  background: #101323;
-  color: white;
-}
-
-textarea {
-  min-height: 90px;
-  resize: vertical;
-}
-
-button {
-  border: none;
-  padding: 13px 20px;
-  border-radius: 9px;
-  font-size: 15px;
-  font-weight: bold;
-  cursor: pointer;
-  margin: 7px 4px 7px 0;
-}
-
-.record {
-  background: #e63946;
-  color: white;
-}
-
-.stop {
-  background: #555d75;
-  color: white;
-}
-
-.generate {
-  background: #ffd45c;
-  color: #171717;
-  width: 100%;
-  margin-top: 15px;
-}
-
-.preview {
-  background: #090d1b;
-  border-radius: 12px;
-  min-height: 240px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  padding: 12px;
-}
-
-.preview img, .preview video {
-  max-width: 100%;
-  max-height: 420px;
-  border-radius: 10px;
-}
-
-video {
-  width: 100%;
-}
-
-#status {
-  color: #ffd45c;
-  margin-top: 12px;
-  font-size: 14px;
-}
-
-footer {
-  text-align: center;
-  padding: 25px;
-  background: #171c3b;
-  margin-top: 30px;
-}
-
-footer h2 {
-  color: #ffd45c;
-  font-size: 25px;
-}
-
-.small {
-  color: #aaa;
-  font-size: 13px;
-  margin-top: 10px;
-}
-
-@media(max-width:600px) {
-  header h1 { font-size: 23px; }
-  .container { padding: 12px; }
-}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#101323;color:white}
+header{text-align:center;padding:25px 12px;background:linear-gradient(120deg,#171c3b,#542b87)}
+header h1{color:#ffd45c;font-size:29px}
+header p{margin-top:9px;color:#ddd}
+.container{max-width:1050px;margin:25px auto;padding:15px}
+.panel{background:#1d2238;border:1px solid #343b5c;border-radius:16px;padding:20px;margin-bottom:20px}
+h2{color:#ffd45c;margin-bottom:15px}
+label{display:block;margin:14px 0 8px;font-weight:bold}
+input,textarea{width:100%;padding:13px;border-radius:9px;border:1px solid #555;background:#101323;color:white}
+button{border:0;padding:13px 17px;border-radius:9px;font-size:14px;font-weight:bold;cursor:pointer;margin:5px}
+button:disabled{opacity:.45;cursor:not-allowed}
+#stage{width:100%;background:#101323;border-radius:12px;overflow:hidden}
+canvas{display:block;width:100%;height:auto}
+.controls{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-top:15px}
+.motion{background:#34405f;color:white}
+.motion.active{background:#ffd45c;color:#171717}
+.record{background:#e63946;color:white}
+.stop{background:#555d75;color:white}
+.generate{background:#ffd45c;color:#171717;width:100%;margin-top:15px}
+#status{color:#ffd45c;margin-top:12px;font-size:14px}
+.preview{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.preview img{width:100px;height:100px;object-fit:cover;border-radius:8px}
+audio{width:100%;margin-top:15px}
+footer{text-align:center;padding:25px;background:#171c3b;margin-top:30px}
+footer h2{font-size:25px}
+.small{color:#aaa;font-size:13px;line-height:1.5;margin-top:10px}
+@media(max-width:600px){header h1{font-size:22px}.container{padding:10px}.panel{padding:14px}}
 </style>
 </head>
 
 <body>
 
 <header>
-  <h1>🎬 CARTOON PROMPT STUDIO</h1>
-  <p>Turn your voice and photographs into amazing stories!</p>
+<h1>🎬 CARTOON PROMPT STUDIO</h1>
+<p>Bring your imagination to life!</p>
 </header>
 
 <main class="container">
 
-  <section class="panel">
-    <h2>📸 1. Upload Your Pictures</h2>
+<section class="panel">
+<h2>🎭 OLUNGA MOTION STUDIO</h2>
+<p>Choose an action and watch your cartoon character move.</p>
 
-    <label>Select photographs</label>
-    <input type="file" id="photos" accept="image/*" multiple>
+<div id="stage">
+<canvas id="animation" width="960" height="540"></canvas>
+</div>
 
-    <div class="preview" id="photoPreview" style="margin-top:15px">
-      Your uploaded pictures will appear here.
-    </div>
-  </section>
+<div class="controls">
+<button class="motion active" data-mode="walk">🚶 Walk</button>
+<button class="motion" data-mode="run">🏃 Run</button>
+<button class="motion" data-mode="jump">⬆ Jump</button>
+<button class="motion" data-mode="dance">💃 Dance</button>
+</div>
 
-  <section class="panel">
-    <h2>🎙️ 2. Record Your Story</h2>
+<p id="motionStatus" style="text-align:center;color:#ffd45c;margin-top:13px">
+Character is walking
+</p>
+</section>
 
-    <p>Press record and tell your story in your own voice.</p>
+<section class="panel">
+<h2>📸 Upload Your Character Pictures</h2>
+<label>Select photographs</label>
+<input type="file" id="photos" accept="image/*" multiple>
+<div class="preview" id="photoPreview"></div>
+<p class="small">Your pictures will be previewed here. Character matching and automatic animation from uploaded photographs will be added in a later stage.</p>
+</section>
 
-    <button class="record" id="recordBtn">🔴 Start Recording</button>
-    <button class="stop" id="stopBtn" disabled>⏹ Stop Recording</button>
+<section class="panel">
+<h2>🎙️ Record Your Story</h2>
+<p>Press record and tell your story in your own voice.</p>
+<div class="controls">
+<button class="record" id="recordBtn">🔴 Start Recording</button>
+<button class="stop" id="stopBtn" disabled>⏹ Stop Recording</button>
+</div>
+<p id="status">Ready to record.</p>
+<audio id="audioPreview" controls style="display:none"></audio>
+</section>
 
-    <p id="status">Ready to record.</p>
+<section class="panel">
+<h2>✍️ Create Your Story</h2>
+<label>Story title</label>
+<input type="text" id="storyTitle" placeholder="Enter your story title">
 
-    <audio id="audioPreview" controls style="width:100%;margin-top:15px;display:none"></audio>
-  </section>
+<label>Story instructions</label>
+<textarea id="instructions" placeholder="Describe your characters, setting and story..."></textarea>
 
-  <section class="panel">
-    <h2>✍️ 3. Give Your Story a Title</h2>
-
-    <label>Story title</label>
-    <input type="text" id="storyTitle" placeholder="Enter your story title">
-
-    <label>Additional instructions (optional)</label>
-    <textarea id="instructions" placeholder="Describe the cartoon style, characters, setting or other details you want..."></textarea>
-  </section>
-
-  <section class="panel">
-    <h2>🎥 4. Your Animated Story</h2>
-
-    <div class="preview" id="videoPreview">
-      Your generated story video will appear here.
-    </div>
-
-    <button class="generate" id="generateBtn">
-      ✨ GENERATE MY CARTOON STORY
-    </button>
-
-    <p class="small">
-      AI animation generation will be connected in the next development stage.
-    </p>
-  </section>
+<button class="generate" id="generateBtn">✨ PREPARE MY CARTOON STORY</button>
+<p class="small" id="storyStatus">Your story creation tools will be expanded in the next stage.</p>
+</section>
 
 </main>
 
 <footer>
-  <h2>Olunga the Storyman</h2>
-  <p>Every voice has a story. Every story comes alive.</p>
+<h2>Olunga the Storyman</h2>
+<p>Every voice has a story. Every story comes alive.</p>
 </footer>
 
 <script>
-let mediaRecorder;
-let audioChunks = [];
-let audioBlob = null;
-let stream = null;
+"use strict";
 
-const recordBtn = document.getElementById("recordBtn");
-const stopBtn = document.getElementById("stopBtn");
-const statusText = document.getElementById("status");
-const audioPreview = document.getElementById("audioPreview");
+// =====================================
+// OLUNGA MOTION STUDIO
+// =====================================
 
-recordBtn.addEventListener("click", async () => {
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({audio:true});
+const canvas = document.getElementById("animation");
+const ctx = canvas.getContext("2d");
 
-    audioChunks = [];
+let mode = "walk";
+let frame = 0;
+let characterX = 480;
+let jumpHeight = 0;
 
-    mediaRecorder = new MediaRecorder(stream);
+const W = canvas.width;
+const H = canvas.height;
 
-    mediaRecorder.ondataavailable = event => {
-      if (event.data.size > 0) {
-        audioChunks.push(event.data);
-      }
+function roundedRect(x,y,w,h,r,color){
+  ctx.fillStyle=color;
+  ctx.beginPath();
+  ctx.roundRect(x,y,w,h,r);
+  ctx.fill();
+}
+
+function drawBackground(){
+  const sky=ctx.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0,"#5b83bb");
+  sky.addColorStop(1,"#c7e5ef");
+  ctx.fillStyle=sky;
+  ctx.fillRect(0,0,W,H);
+
+  // Sun
+  ctx.fillStyle="#ffe89b";
+  ctx.beginPath();
+  ctx.arc(820,95,48,0,Math.PI*2);
+  ctx.fill();
+
+  // Clouds
+  ctx.fillStyle="rgba(255,255,255,.8)";
+  [150,480,700].forEach((x,i)=>{
+    const y=100+i%2*55;
+    ctx.beginPath();
+    ctx.arc(x,y,25,0,Math.PI*2);
+    ctx.arc(x+28,y-12,32,0,Math.PI*2);
+    ctx.arc(x+60,y,24,0,Math.PI*2);
+    ctx.fill();
+  });
+
+  // Distant hills
+  ctx.fillStyle="#79a878";
+  ctx.beginPath();
+  ctx.moveTo(0,350);
+  ctx.quadraticCurveTo(180,240,370,350);
+  ctx.quadraticCurveTo(600,230,800,350);
+  ctx.quadraticCurveTo(900,290,960,340);
+  ctx.lineTo(960,540);
+  ctx.lineTo(0,540);
+  ctx.fill();
+
+  // Ground
+  ctx.fillStyle="#477b49";
+  ctx.fillRect(0,420,W,120);
+
+  ctx.fillStyle="#315d37";
+  ctx.fillRect(0,420,W,7);
+
+  // Ground markings
+  ctx.strokeStyle="rgba(255,255,255,.13)";
+  ctx.lineWidth=2;
+  for(let x=0;x<W;x+=75){
+    ctx.beginPath();
+    ctx.moveTo(x,450);
+    ctx.lineTo(x+35,450);
+    ctx.stroke();
+  }
+}
+
+function drawLimb(x,y,length,angle,width,color){
+  const endX=x+Math.sin(angle)*length;
+  const endY=y+Math.cos(angle)*length;
+
+  ctx.strokeStyle=color;
+  ctx.lineWidth=width;
+  ctx.lineCap="round";
+
+  ctx.beginPath();
+  ctx.moveTo(x,y);
+  ctx.lineTo(endX,endY);
+  ctx.stroke();
+
+  return {x:endX,y:endY};
+}
+
+function drawCharacter(){
+  const t=frame;
+  const speed=mode==="run"?0.17:0.09;
+  const phase=t*speed;
+
+  let leftLeg=0;
+  let rightLeg=0;
+  let leftArm=0;
+  let rightArm=0;
+  let bodyBounce=0;
+  let bodyTilt=0;
+
+  if(mode==="walk"){
+    leftLeg=Math.sin(phase)*0.65;
+    rightLeg=Math.sin(phase+Math.PI)*0.65;
+    leftArm=Math.sin(phase+Math.PI)*0.55;
+    rightArm=Math.sin(phase)*0.55;
+    bodyBounce=Math.abs(Math.sin(phase))*5;
+  }
+
+  if(mode==="run"){
+    leftLeg=Math.sin(phase)*1.15;
+    rightLeg=Math.sin(phase+Math.PI)*1.15;
+    leftArm=Math.sin(phase+Math.PI)*0.95;
+    rightArm=Math.sin(phase)*0.95;
+    bodyBounce=Math.abs(Math.sin(phase))*13;
+    bodyTilt=-0.12;
+  }
+
+  if(mode==="jump"){
+    const jumpPhase=(t%120)/120;
+    jumpHeight=Math.max(0,Math.sin(jumpPhase*Math.PI))*115;
+    bodyBounce=0;
+    leftLeg=-0.65;
+    rightLeg=0.65;
+    leftArm=-1.1;
+    rightArm=1.1;
+  }
+
+  if(mode==="dance"){
+    leftLeg=Math.sin(phase*1.7)*0.8;
+    rightLeg=Math.sin(phase*1.7+Math.PI)*0.8;
+    leftArm=Math.sin(phase*2)*1.35-0.5;
+    rightArm=Math.sin(phase*2+Math.PI)*1.35+0.5;
+    bodyBounce=Math.abs(Math.sin(phase*2))*12;
+    bodyTilt=Math.sin(phase)*0.18;
+  }
+
+  const yBase=416-bodyBounce-(mode==="jump"?jumpHeight:0);
+
+  ctx.save();
+  ctx.translate(characterX,yBase);
+  ctx.rotate(bodyTilt);
+
+  // Shadow
+  ctx.save();
+  ctx.translate(0,0);
+  ctx.scale(1,0.22);
+  ctx.fillStyle="rgba(0,0,0,.25)";
+  ctx.beginPath();
+  ctx.ellipse(0,15,55,17,0,0,Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+
+  // Legs
+  const hipY=-105;
+
+  const leftFoot=drawLimb(-17,hipY,75,leftLeg,19,"#273d75");
+  const rightFoot=drawLimb(17,hipY,75,rightLeg,19,"#273d75");
+
+  // Shoes
+  roundedRect(leftFoot.x-10,leftFoot.y-5,34,15,7,"#24242b");
+  roundedRect(rightFoot.x-10,rightFoot.y-5,34,15,7,"#24242b");
+
+  // Arms
+  const shoulderY=-225;
+
+  const leftHand=drawLimb(-38,shoulderY,78,leftArm,17,"#a96542");
+  const rightHand=drawLimb(38,shoulderY,78,rightArm,17,"#a96542");
+
+  // Hands
+  ctx.fillStyle="#b87551";
+  [leftHand,rightHand].forEach(p=>{
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,12,0,Math.PI*2);
+    ctx.fill();
+  });
+
+  // Body
+  const shirt=ctx.createLinearGradient(-40,-220,40,-100);
+  shirt.addColorStop(0,"#ffbd35");
+  shirt.addColorStop(1,"#e36b16");
+  roundedRect(-43,-235,86,135,20,shirt);
+
+  // Shirt details
+  ctx.strokeStyle="rgba(255,255,255,.4)";
+  ctx.lineWidth=3;
+  ctx.beginPath();
+  ctx.moveTo(0,-225);
+  ctx.lineTo(0,-115);
+  ctx.stroke();
+
+  // Neck
+  roundedRect(-15,-257,30,32,8,"#a96542");
+
+  // Head
+  const skin=ctx.createRadialGradient(-15,-315,5,0,-300,62);
+  skin.addColorStop(0,"#e8ae82");
+  skin.addColorStop(1,"#a96542");
+
+  ctx.fillStyle=skin;
+  ctx.beginPath();
+  ctx.ellipse(0,-305,49,59,0,0,Math.PI*2);
+  ctx.fill();
+
+  // Hair
+  ctx.fillStyle="#211813";
+  ctx.beginPath();
+  ctx.arc(0,-337,46,Math.PI,Math.PI*2);
+  ctx.lineTo(43,-320);
+  ctx.quadraticCurveTo(0,-365,-43,-320);
+  ctx.fill();
+
+  // Ears
+  ctx.fillStyle="#a96542";
+  ctx.beginPath();
+  ctx.arc(-48,-303,10,0,Math.PI*2);
+  ctx.arc(48,-303,10,0,Math.PI*2);
+  ctx.fill();
+
+  // Eyes
+  ctx.fillStyle="#ffffff";
+  ctx.beginPath();
+  ctx.ellipse(-17,-308,9,12,0,0,Math.PI*2);
+  ctx.ellipse(17,-308,9,12,0,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.fillStyle="#231c19";
+  ctx.beginPath();
+  ctx.arc(-17,-307,4,0,Math.PI*2);
+  ctx.arc(17,-307,4,0,Math.PI*2);
+  ctx.fill();
+
+  // Nose
+  ctx.fillStyle="#965738";
+  ctx.beginPath();
+  ctx.arc(0,-290,5,0,Math.PI*2);
+  ctx.fill();
+
+  // Smile
+  ctx.strokeStyle="#682f28";
+  ctx.lineWidth=3;
+  ctx.beginPath();
+  ctx.arc(0,-287,16,0.2,Math.PI-0.2);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function animate(){
+  frame++;
+
+  if(mode==="walk"){
+    characterX+=Math.sin(frame*0.09)*0.7;
+  }
+
+  if(mode==="run"){
+    characterX+=Math.sin(frame*0.17)*2.5;
+  }
+
+  if(characterX>W-100)characterX=100;
+  if(characterX<100)characterX=W-100;
+
+  drawBackground();
+  drawCharacter();
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+
+// =====================================
+// ACTION BUTTONS
+// =====================================
+
+const motionButtons=document.querySelectorAll(".motion");
+const motionStatus=document.getElementById("motionStatus");
+
+motionButtons.forEach(button=>{
+  button.addEventListener("click",()=>{
+    mode=button.dataset.mode;
+
+    motionButtons.forEach(b=>b.classList.remove("active"));
+    button.classList.add("active");
+
+    const labels={
+      walk:"Character is walking",
+      run:"Character is running",
+      jump:"Character is jumping",
+      dance:"Character is dancing"
     };
 
-    mediaRecorder.onstop = () => {
-      audioBlob = new Blob(audioChunks, {
-        type: mediaRecorder.mimeType
-      });
-
-      const audioURL = URL.createObjectURL(audioBlob);
-      audioPreview.src = audioURL;
-      audioPreview.style.display = "block";
-
-      stream.getTracks().forEach(track => track.stop());
-
-      statusText.textContent = "Recording saved! You can listen to your story.";
-    };
-
-    mediaRecorder.start();
-
-    recordBtn.disabled = true;
-    stopBtn.disabled = false;
-
-    statusText.textContent = "🔴 Recording your story...";
-  } catch (error) {
-    statusText.textContent = "Please allow microphone access and try again.";
-  }
+    motionStatus.textContent=labels[mode];
+  });
 });
 
-stopBtn.addEventListener("click", () => {
-  if (mediaRecorder && mediaRecorder.state === "recording") {
-    mediaRecorder.stop();
-    recordBtn.disabled = false;
-    stopBtn.disabled = true;
-  }
-});
+// =====================================
+// PHOTO UPLOAD
+// =====================================
 
-document.getElementById("photos").addEventListener("change", event => {
-  const preview = document.getElementById("photoPreview");
-  preview.innerHTML = "";
+document.getElementById("photos").addEventListener("change",event=>{
+  const preview=document.getElementById("photoPreview");
+  preview.innerHTML="";
 
-  Array.from(event.target.files).forEach(file => {
-    if (!file.type.startsWith("image/")) return;
+  Array.from(event.target.files).forEach(file=>{
+    if(!file.type.startsWith("image/"))return;
 
-    const img = document.createElement("img");
-    img.src = URL.createObjectURL(file);
-    img.alt = "Uploaded story photograph";
-    img.style.width = "130px";
-    img.style.height = "130px";
-    img.style.objectFit = "cover";
-    img.style.margin = "5px";
-
+    const img=document.createElement("img");
+    img.src=URL.createObjectURL(file);
+    img.alt="Uploaded character";
     preview.appendChild(img);
   });
 });
 
-document.getElementById("generateBtn").addEventListener("click", () => {
-  const title = document.getElementById("storyTitle").value.trim();
-  const photos = document.getElementById("photos").files;
+// =====================================
+// VOICE RECORDING
+// =====================================
 
-  if (!title) {
+let mediaRecorder;
+let audioChunks=[];
+let audioBlob=null;
+let stream=null;
+
+const recordBtn=document.getElementById("recordBtn");
+const stopBtn=document.getElementById("stopBtn");
+const statusText=document.getElementById("status");
+const audioPreview=document.getElementById("audioPreview");
+
+recordBtn.addEventListener("click",async()=>{
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    audioChunks=[];
+
+    mediaRecorder=new MediaRecorder(stream);
+
+    mediaRecorder.ondataavailable=event=>{
+      if(event.data.size>0)audioChunks.push(event.data);
+    };
+
+    mediaRecorder.onstop=()=>{
+      audioBlob=new Blob(audioChunks,{type:mediaRecorder.mimeType});
+      audioPreview.src=URL.createObjectURL(audioBlob);
+      audioPreview.style.display="block";
+      stream.getTracks().forEach(track=>track.stop());
+      statusText.textContent="Recording saved! Listen to your story.";
+    };
+
+    mediaRecorder.start();
+    recordBtn.disabled=true;
+    stopBtn.disabled=false;
+    statusText.textContent="🔴 Recording your story...";
+  }catch(error){
+    statusText.textContent="Please allow microphone access and try again.";
+  }
+});
+
+stopBtn.addEventListener("click",()=>{
+  if(mediaRecorder&&mediaRecorder.state==="recording"){
+    mediaRecorder.stop();
+    recordBtn.disabled=false;
+    stopBtn.disabled=true;
+  }
+});
+
+// =====================================
+// STORY PREPARATION
+// =====================================
+
+document.getElementById("generateBtn").addEventListener("click",()=>{
+  const title=document.getElementById("storyTitle").value.trim();
+  const photos=document.getElementById("photos").files;
+
+  if(!title){
     alert("Please enter your story title.");
     return;
   }
 
-  if (!audioBlob) {
+  if(!audioBlob){
     alert("Please record your story first.");
     return;
   }
 
-  if (photos.length === 0) {
+  if(photos.length===0){
     alert("Please upload at least one photograph.");
     return;
   }
 
-  alert("Excellent! Your pictures and voice recording are ready. The AI animation engine will be connected in our next stage.");
+  document.getElementById("storyStatus").textContent=
+    "Your title, photographs and voice recording are ready for the next story-generation stage.";
+
+  alert("Story materials collected successfully!");
 });
 </script>
 
