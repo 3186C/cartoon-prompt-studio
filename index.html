@@ -14,18 +14,20 @@ canvas{width:100%;max-width:980px;height:auto;display:block;margin:12px auto;bac
 a{color:#ffd700;font-weight:bold;font-size:18px}
 audio{width:94%;max-width:760px;margin:8px}
 .card{background:#1f2937;border:2px solid #ffd700;border-radius:16px;padding:12px;margin:12px auto;max-width:800px}
+.thumb{display:inline-block;width:220px;margin:8px;vertical-align:top}
+.thumb img{width:220px;height:124px;object-fit:cover;border-radius:12px;border:3px solid #ffd700}
 </style>
 </head>
 <body>
 <h1>🎙️ Voice To Picture Podcast Studio</h1>
 
-<input id="myName" placeholder="Your name, example: Brian">
-<input id="topic" placeholder="Update topic, example: Why clean water matters">
+<input id="myName" placeholder="Your name, example: Casting">
+<input id="topic" placeholder="Update topic, example: The Lost Teacher">
 
 <div class="card">
 <h2>🎙️ Record Your Voice</h2>
 <p>Say it like this:</p>
-<p><b>“Welcome guys, my name is Brian. Our topic today is clean water. Scene one, an adult man fetching clean water at a river. Scene two, adult people cleaning plastic from the river. Scene three, children and animals drinking clean water happily.”</b></p>
+<p><b>“Welcome guys, my name is Casting. Our topic today is the lost teacher. Scene one, an adult teacher in a nice suit. Scene two, a beautiful school building. Scene three, the teacher walking to school.”</b></p>
 <button class="record" onclick="startRecording()">🔴 Start Recording</button>
 <button onclick="stopRecording()">⏹ Stop Recording</button>
 <p id="recordStatus">Microphone not started</p>
@@ -45,12 +47,13 @@ audio{width:94%;max-width:760px;margin:8px}
 
 <p id="status">Write topic, then record your voice</p>
 <canvas id="canvas" width="1280" height="720"></canvas>
+<div id="thumbs"></div>
 <p id="download"></p>
 
 <script>
 const canvas=document.getElementById('canvas');
 const ctx=canvas.getContext('2d');
-let sceneImages={},scenes=[],cues=[{time:0,type:'intro'}],ready=false;
+let sceneImages={},sceneUrls={},scenes=[],cues=[{time:0,type:'intro'}],ready=false;
 let start=Date.now(),playing=false;
 let audioCtx,audioDest,voiceBuffer=null,voiceSource=null;
 let mediaRecorder=null,recordChunks=[],recordStart=0,recordTimer=null;
@@ -68,8 +71,7 @@ function ensureAudio(){
  if(audioCtx.state=='suspended')audioCtx.resume();
 }
 
-const numberWords={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:10,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15};
-numberWords.nine=9;
+const numberWords={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15};
 
 function detectCueTime(text){
  const s=' '+text.toLowerCase()+' ';
@@ -92,7 +94,8 @@ async function startRecording(){
   finalTranscript='';cueTimes={};topicTime=null;introTime=0;
   document.getElementById('transcript').value='';
   document.getElementById('sceneList').value='';
-  scenes=[];sceneImages={};ready=false;
+  document.getElementById('thumbs').innerHTML='';
+  scenes=[];sceneImages={};sceneUrls={};ready=false;
 
   const stream=await navigator.mediaDevices.getUserMedia({audio:true});
   recordChunks=[];
@@ -159,29 +162,18 @@ function parseScenes(){
  const regex=/(scene|episode|number|part)\s+(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|\d{1,2})\b/gi;
  let matches=[...text.matchAll(regex)];
  scenes=[];
-
  for(let i=0;i<matches.length;i++){
   const m=matches[i];
   const n=isNaN(m[2])?numberWords[m[2].toLowerCase()]:parseInt(m[2]);
   const descStart=m.index+m[0].length;
   const descEnd=i+1<matches.length?matches[i+1].index:text.length;
-  let description=text.substring(descStart,descEnd)
-   .replace(/^[\s,.:;-]+/,'')
-   .trim();
-  if(description.length>3){
-   scenes.push({number:n,description:description});
-  }
+  let description=text.substring(descStart,descEnd).replace(/^[\s,.:;-]+/,'').trim();
+  if(description.length>3)scenes.push({number:n,description:description});
  }
-
- // remove duplicates, keep first
  const seen={};scenes=scenes.filter(s=>{
   if(seen[s.number])return false;seen[s.number]=true;return true;
  }).sort((a,b)=>a.number-b.number);
-
- document.getElementById('sceneList').value=scenes.map(s=>
-  'Scene '+s.number+': '+s.description
- ).join('\n\n');
-
+ document.getElementById('sceneList').value=scenes.map(s=>'Scene '+s.number+': '+s.description).join('\n\n');
  buildCues();
  return scenes;
 }
@@ -208,28 +200,69 @@ function loadImage(url){
  });
 }
 
+function makePrompt(scene){
+ return 'Wide cinematic full scene shot, main subject large, centered and clearly visible, full body view: '+scene.description+
+ ', topic: '+document.getElementById('topic').value+
+ ', beautiful realistic cartoon, smart mature cartoon that looks like a real picture, photorealistic 3D cartoon, cinematic lighting, adults, highly detailed, realistic faces and environment, not childish, absolutely no bees, no insects, no butterflies, no bugs, no close-up flowers, no macro photography, no animals unless described, no text, no words, no watermark';
+}
+
+function showThumbs(){
+ const box=document.getElementById('thumbs');
+ box.innerHTML='<h3>Check every scene picture:</h3>';
+ scenes.forEach(scene=>{
+  if(!sceneUrls[scene.number])return;
+  const div=document.createElement('div');
+  div.className='thumb';
+  div.innerHTML='<img src="'+sceneUrls[scene.number]+'"><br><b>Scene '+scene.number+'</b><br>';
+  const btn=document.createElement('button');
+  btn.textContent='🔄 Regenerate Scene '+scene.number;
+  btn.onclick=()=>regenerateScene(scene.number);
+  div.appendChild(btn);
+  box.appendChild(div);
+ });
+}
+
+async function generateOne(scene){
+ const prompt=makePrompt(scene);
+ const seed=Math.floor(Math.random()*999999)+scene.number;
+ const url='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=1280&height=720&seed='+seed+'&nologo=true';
+ sceneImages[scene.number]=await loadImage(url);
+ sceneUrls[scene.number]=url;
+ showThumbs();
+}
+
+async function regenerateScene(number){
+ parseScenes();
+ const scene=scenes.find(s=>s.number==number);
+ if(!scene)return;
+ document.getElementById('status').textContent='Regenerating Scene '+number+'...';
+ try{
+  await generateOne(scene);
+  ready=scenes.every(s=>sceneImages[s.number]);
+  document.getElementById('status').textContent='✅ Scene '+number+' changed. Check the small picture.';
+ }catch(e){
+  document.getElementById('status').textContent='Scene '+number+' failed. Tap regenerate again.';
+ }
+}
+
 async function generateFromVoice(){
  parseScenes();
  if(!scenes.length){
   alert('No scene found. In your voice say: Scene one, then describe the picture.');
   return;
  }
- ready=false;sceneImages={};
+ ready=false;sceneImages={};sceneUrls={};
+ document.getElementById('thumbs').innerHTML='';
  for(const scene of scenes){
   document.getElementById('status').textContent='Generating Scene '+scene.number+' picture: '+scene.description;
-  const prompt=scene.description+', topic: '+document.getElementById('topic').value+
-   ', beautiful realistic cartoon, smart mature cartoon that looks like a real picture, photorealistic 3D cartoon, cinematic, adults, highly detailed, realistic faces and environment, not childish, no text, no words, no watermark';
-  const seed=Math.floor(Math.random()*999999)+scene.number;
-  const url='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=1280&height=720&seed='+seed+'&nologo=true';
-  try{
-   sceneImages[scene.number]=await loadImage(url);
-  }catch(e){
-   document.getElementById('status').textContent='Scene '+scene.number+' failed or took too long. Tap Generate Pictures From My Voice again.';
+  try{await generateOne(scene);}
+  catch(e){
+   document.getElementById('status').textContent='Scene '+scene.number+' failed or took too long. Tap Generate again.';
    return;
   }
  }
  ready=true;start=Date.now();buildCues();
- document.getElementById('status').textContent='✅ All pictures generated from your voice. Preview the video.';
+ document.getElementById('status').textContent='✅ All pictures generated. Check small pictures, regenerate any bad scene, then Preview.';
 }
 
 function drawCover(img,zoom,xMove,yMove){
@@ -261,7 +294,6 @@ function draw(){
  const age=t-cue.time;
  ctx.fillStyle='#000';ctx.fillRect(0,0,1280,720);
  ctx.save();ctx.globalAlpha=Math.min(1,age/0.45);
-
  if(cue.type=='intro'){
   const grad=ctx.createLinearGradient(0,0,1280,720);
   grad.addColorStop(0,'#0f172a');grad.addColorStop(1,'#7c2d12');
@@ -293,7 +325,6 @@ function draw(){
   }
  }
  ctx.restore();
-
  if(playing){
   ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(0,706,1280,14);
   ctx.fillStyle='#ffd700';ctx.fillRect(0,706,1280*(t/total),14);
@@ -302,7 +333,6 @@ function draw(){
 draw();
 
 function fullscreen(){if(canvas.requestFullscreen)canvas.requestFullscreen();}
-
 function playVoice(){
  ensureAudio();
  if(!voiceBuffer){alert('Record your voice first');return false;}
