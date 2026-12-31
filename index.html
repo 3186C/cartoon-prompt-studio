@@ -7,34 +7,124 @@
 <style>
 body{font-family:Arial;margin:0;background:#0f172a;color:white;text-align:center;padding:14px}
 h1{color:#ffd700;margin:6px}
-textarea,select{width:94%;max-width:700px;padding:14px;border-radius:12px;border:0;font-size:16px;margin:6px}
+textarea,select,input[type=file]{width:94%;max-width:700px;padding:14px;border-radius:12px;border:0;font-size:16px;margin:6px;background:white;color:black}
 button{background:#ffd700;border:0;padding:14px 16px;margin:5px;border-radius:12px;font-weight:bold}
 canvas{width:100%;max-width:980px;height:auto;display:block;margin:12px auto;background:#000;border-radius:16px}
+label{margin:6px;font-weight:bold}
 a{color:#ffd700;font-weight:bold;font-size:18px}
 </style>
 </head>
 <body>
 <h1>🎬 Realistic Animal Cartoon Studio</h1>
-<textarea id="prompt" rows="3">a dog dressed in a red skirt walking while singing on a busy road with cars</textarea>
+<textarea id="prompt" rows="3">a dog dressed in a red skirt walking while singing on a busy road with cars, rain and wind</textarea>
 <br>
 <select id="lang">
 <option value="en">Talk in English</option>
 <option value="sw">Ongea kwa Kiswahili</option>
 </select>
 <br>
+<p><b>🎙️ Upload your voice recording:</b></p>
+<input type="file" id="voiceFile" accept="audio/*">
+<br>
+<label><input type="checkbox" id="rain"> 🌧️ Rain</label>
+<label><input type="checkbox" id="wind"> 💨 Wind</label>
+<label><input type="checkbox" id="fleas" checked> 🪰 Fleas</label>
+<label><input type="checkbox" id="people" checked> 🚶 Passers-by</label>
+<br>
 <button onclick="generate()">Generate</button>
-<button onclick="talkPrompt()">🗣️ Talk / Sing</button>
+<button onclick="playVoiceOrTalk()">🎙️ Play Blended Voice</button>
 <button onclick="downloadVideo()">⬇ Download 10s Video</button>
 <button onclick="fullscreen()">⛶ Full Screen</button>
-<p id="status">Ready</p>
+<p id="status">Upload your voice, then tap Generate</p>
 <canvas id="canvas" width="1280" height="720"></canvas>
 <p id="download"></p>
 
 <script>
 const canvas=document.getElementById('canvas');
 const ctx=canvas.getContext('2d');
-let img=new Image(),ready=false,start=Date.now();
-let audioCtx,audioDest;
+let bgImg=new Image(),animalCanvas=null,ready=false,start=Date.now();
+let audioCtx,audioDest,voiceBuffer=null,voiceSource=null;
+let drops=[],leaves=[];
+for(let i=0;i<160;i++)drops.push({x:Math.random()*1280,y:Math.random()*720,s:12+Math.random()*18});
+for(let i=0;i<50;i++)leaves.push({x:Math.random()*1280,y:Math.random()*720,s:2+Math.random()*5,r:Math.random()*6});
+
+function ensureAudio(){
+ if(!audioCtx){
+  audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  audioDest=audioCtx.createMediaStreamDestination();
+ }
+ if(audioCtx.state=='suspended')audioCtx.resume();
+}
+
+document.getElementById('voiceFile').addEventListener('change',async function(e){
+ const file=e.target.files[0];
+ if(!file)return;
+ ensureAudio();
+ const arrayBuffer=await file.arrayBuffer();
+ voiceBuffer=await audioCtx.decodeAudioData(arrayBuffer);
+ document.getElementById('status').textContent='✅ Your voice is loaded. It will be blended to fit the animal.';
+});
+
+function animalType(){
+ const p=document.getElementById('prompt').value.toLowerCase();
+ if(p.includes('dog')||p.includes('mbwa'))return 'dog';
+ if(p.includes('cat')||p.includes('paka'))return 'cat';
+ if(p.includes('hen')||p.includes('chicken')||p.includes('kuku'))return 'hen';
+ if(p.includes('lion')||p.includes('simba'))return 'lion';
+ if(p.includes('bird')||p.includes('parrot')||p.includes('kasuku')||p.includes('ndege'))return 'bird';
+ return 'normal';
+}
+
+function playBlendedVoice(){
+ if(!voiceBuffer)return false;
+ ensureAudio();
+ if(voiceSource){try{voiceSource.stop();}catch(e){}}
+ const type=animalType();
+ const source=audioCtx.createBufferSource();
+ source.buffer=voiceBuffer;
+
+ const filter=audioCtx.createBiquadFilter();
+ const gain=audioCtx.createGain();
+ gain.gain.value=1;
+
+ if(type=='dog'){
+  source.playbackRate.value=.78;
+  filter.type='lowpass';filter.frequency.value=900;
+ }
+ else if(type=='cat'){
+  source.playbackRate.value=1.35;
+  filter.type='highpass';filter.frequency.value=350;
+ }
+ else if(type=='hen'){
+  source.playbackRate.value=1.55;
+  filter.type='bandpass';filter.frequency.value=1400;filter.Q.value=1.2;
+  const lfo=audioCtx.createOscillator();
+  const lfoGain=audioCtx.createGain();
+  lfo.frequency.value=13;lfoGain.gain.value=.35;
+  lfo.connect(lfoGain);lfoGain.connect(gain.gain);
+  lfo.start();lfo.stop(audioCtx.currentTime+12);
+ }
+ else if(type=='lion'){
+  source.playbackRate.value=.65;
+  filter.type='lowpass';filter.frequency.value=650;
+ }
+ else if(type=='bird'){
+  source.playbackRate.value=1.45;
+  filter.type='highpass';filter.frequency.value=500;
+ }
+ else{
+  source.playbackRate.value=1;
+  filter.type='allpass';
+ }
+
+ source.connect(filter);filter.connect(gain);
+ gain.connect(audioCtx.destination);
+ gain.connect(audioDest);
+ source.start();
+ voiceSource=source;
+ document.getElementById('status').textContent='🎙️ Playing your voice blended as: '+type;
+ return true;
+}
 
 function actionType(){
  const p=document.getElementById('prompt').value.toLowerCase();
@@ -46,87 +136,146 @@ function actionType(){
  return 'walk';
 }
 
-function generate(){
+function loadImage(url){
+ return new Promise((resolve,reject)=>{
+  const img=new Image();img.crossOrigin='anonymous';
+  img.onload=()=>resolve(img);img.onerror=reject;img.src=url;
+ });
+}
+
+function removeGreen(img){
+ const c=document.createElement('canvas');
+ c.width=img.width;c.height=img.height;
+ const x=c.getContext('2d');x.drawImage(img,0,0);
+ const data=x.getImageData(0,0,c.width,c.height),d=data.data;
+ for(let i=0;i<d.length;i+=4){
+  if(d[i+1]>90 && d[i+1]>d[i]*1.35 && d[i+1]>d[i+2]*1.35)d[i+3]=0;
+ }
+ x.putImageData(data,0,0);return c;
+}
+
+async function generate(){
  const prompt=document.getElementById('prompt').value.trim();
- const full=prompt+', photorealistic, realistic animal dressed like a human if mentioned, cinematic wide 16:9 movie scene, full scene filling the whole frame, detailed, natural light, no text, no watermark, no blank space';
- const seed=Math.floor(Math.random()*999999);
+ const lower=prompt.toLowerCase();
+ document.getElementById('rain').checked=lower.includes('rain')||lower.includes('mvua');
+ document.getElementById('wind').checked=lower.includes('wind')||lower.includes('upepo');
  ready=false;
- document.getElementById('status').textContent='Creating realistic full-screen picture... please wait';
- img=new Image();
- img.crossOrigin='anonymous';
- img.onload=function(){
+ document.getElementById('status').textContent='Creating background + realistic animal...';
+ const seed=Math.floor(Math.random()*999999);
+ const bgPrompt='empty background scene only, no animals, no main character, from this scene: '+prompt+', photorealistic, cinematic wide 16:9, full frame, detailed, no text';
+ const animalPrompt='one realistic animal only from this prompt: '+prompt+', full body side view, dressed like a human if clothes are mentioned, isolated on a pure solid bright green screen background, no road, no cars, no other animals, no text, photorealistic';
+ try{
+  const bgUrl='https://image.pollinations.ai/prompt/'+encodeURIComponent(bgPrompt)+'?width=1280&height=720&seed='+seed+'&nologo=true';
+  const animalUrl='https://image.pollinations.ai/prompt/'+encodeURIComponent(animalPrompt)+'?width=900&height=900&seed='+(seed+1)+'&nologo=true';
+  const results=await Promise.all([loadImage(bgUrl),loadImage(animalUrl)]);
+  bgImg=results[0];animalCanvas=removeGreen(results[1]);
   ready=true;start=Date.now();
-  document.getElementById('status').textContent='Ready. Full-screen picture loaded.';
-  setTimeout(talkPrompt,600);
- };
- img.onerror=function(){
+  document.getElementById('status').textContent='Ready. Animal is moving.';
+  setTimeout(playVoiceOrTalk,600);
+ }catch(e){
   document.getElementById('status').textContent='Failed. Tap Generate again.';
- };
- img.src='https://image.pollinations.ai/prompt/'+encodeURIComponent(full)+'?width=1280&height=720&seed='+seed+'&nologo=true';
+ }
+}
+
+function drawCover(img){
+ const scale=Math.max(1280/img.width,720/img.height);
+ const w=img.width*scale,h=img.height*scale;
+ ctx.drawImage(img,(1280-w)/2,(720-h)/2,w,h);
+}
+
+function drawPerson(x,y,size,flip,t){
+ ctx.save();ctx.translate(x,y+Math.sin(t*8+x)*4);ctx.scale(flip*size,size);
+ ctx.fillStyle='rgba(20,20,20,.82)';
+ ctx.beginPath();ctx.arc(0,-95,24,0,7);ctx.fill();
+ ctx.fillRect(-18,-72,36,82);
+ ctx.save();ctx.rotate(Math.sin(t*8+x)*.55);ctx.fillRect(-10,5,17,78);ctx.restore();
+ ctx.save();ctx.rotate(-Math.sin(t*8+x)*.55);ctx.fillRect(-7,5,17,78);ctx.restore();
+ ctx.save();ctx.rotate(-Math.sin(t*8+x)*.45);ctx.fillRect(-34,-62,14,70);ctx.restore();
+ ctx.save();ctx.rotate(Math.sin(t*8+x)*.45);ctx.fillRect(20,-62,14,70);ctx.restore();
+ ctx.restore();
 }
 
 function draw(){
  requestAnimationFrame(draw);
  const t=(Date.now()-start)/1000;
- ctx.fillStyle='#000';
- ctx.fillRect(0,0,1280,720);
-
+ ctx.fillStyle='#87ceeb';ctx.fillRect(0,0,1280,720);
  if(!ready){
-  ctx.fillStyle='white';
-  ctx.font='bold 42px Arial';
-  ctx.textAlign='center';
-  ctx.fillText('Creating realistic picture...',640,360);
-  return;
+  ctx.fillStyle='white';ctx.font='bold 40px Arial';ctx.textAlign='center';
+  ctx.fillText('Creating animal and background...',640,360);return;
+ }
+ drawCover(bgImg);
+ const a=actionType(),cycle=(t%10)/10;
+ let x=640,y=455,rot=0,size=430;
+ if(a=='walk'){x=-220+cycle*1720;y=470-Math.abs(Math.sin(t*7))*22;rot=Math.sin(t*7)*.035;}
+ if(a=='run'){x=-260+cycle*1800;y=465-Math.abs(Math.sin(t*12))*38;rot=Math.sin(t*12)*.05;}
+ if(a=='jump'){x=300+Math.sin(t*1.4)*260;y=470-Math.abs(Math.sin(t*3.2))*190;rot=Math.sin(t*3.2)*.08;}
+ if(a=='fly'){x=-220+cycle*1720;y=230+Math.sin(t*2.6)*85;rot=Math.sin(t*2.6)*.09;}
+ if(a=='swim'){x=-220+cycle*1720;y=430+Math.sin(t*3)*42;rot=Math.sin(t*3)*.07;}
+ if(a=='dance'){x=640+Math.sin(t*3.5)*150;y=465-Math.abs(Math.sin(t*7))*55;rot=Math.sin(t*7)*.1;}
+
+ ctx.fillStyle='rgba(0,0,0,.3)';
+ ctx.beginPath();ctx.ellipse(x,665,size*.34,24,0,0,7);ctx.fill();
+
+ if(document.getElementById('people').checked){
+  drawPerson(1280-((t*95)%1500),585,.72,-1,t);
+  drawPerson(((t*70+500)%1500)-100,610,.58,1,t+2);
  }
 
- const a=actionType();
- let x=0,y=0,rot=0,zoom=1.12+Math.sin(t*.7)*.02;
-
- if(a=='walk'){x=Math.sin(t*1.2)*28;y=-Math.abs(Math.sin(t*6))*14;rot=Math.sin(t*6)*.01;}
- if(a=='fly'){x=Math.sin(t*1.5)*55;y=Math.sin(t*2.5)*42;rot=Math.sin(t*2)*.03;}
- if(a=='swim'){x=Math.sin(t*1.3)*48;y=Math.sin(t*3)*22;rot=Math.sin(t*2)*.03;}
- if(a=='dance'){x=Math.sin(t*4)*36;y=-Math.abs(Math.sin(t*7))*28;rot=Math.sin(t*7)*.05;}
- if(a=='run'){x=Math.sin(t*2.2)*70;y=-Math.abs(Math.sin(t*10))*20;rot=Math.sin(t*10)*.015;}
- if(a=='jump'){y=-Math.abs(Math.sin(t*4))*70;}
-
- // COVER: fill the whole 1280x720 screen, crop extra, no blank area
- const scale=Math.max(1280/img.width,720/img.height)*zoom;
- const w=img.width*scale;
- const h=img.height*scale;
-
- ctx.save();
- ctx.translate(640+x,360+y);
- ctx.rotate(rot);
- ctx.drawImage(img,-w/2,-h/2,w,h);
+ ctx.save();ctx.translate(x,y);ctx.rotate(rot);
+ ctx.scale(1,1+Math.sin(t*(a=='run'?12:7))*.035);
+ ctx.drawImage(animalCanvas,-size/2,-size/2,size,size);
  ctx.restore();
 
+ if(document.getElementById('fleas').checked){
+  ctx.fillStyle='#111';ctx.strokeStyle='#111';ctx.lineWidth=1.5;
+  for(let i=0;i<18;i++){
+   const fx=x+Math.sin(i*12.3+t*2)*150;
+   const fy=y-60+Math.cos(i*7.1)*95-Math.abs(Math.sin(t*9+i))*55;
+   ctx.beginPath();ctx.arc(fx,fy,4,0,7);ctx.fill();
+   ctx.beginPath();ctx.moveTo(fx,fy);ctx.lineTo(fx-7,fy+8);
+   ctx.moveTo(fx,fy);ctx.lineTo(fx+7,fy+8);ctx.stroke();
+  }
+ }
+
+ if(document.getElementById('wind').checked){
+  ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=3;
+  for(let i=0;i<18;i++){
+   const wx=((i*173+t*520)%1450)-80;
+   const wy=70+(i*47)%500+Math.sin(t*3+i)*18;
+   ctx.beginPath();ctx.moveTo(wx,wy);ctx.lineTo(wx+90,wy-12);ctx.stroke();
+  }
+  ctx.fillStyle='rgba(74,222,128,.9)';
+  leaves.forEach(l=>{
+   l.x+=l.s+4;l.y+=Math.sin(t*4+l.r)*2;
+   if(l.x>1300){l.x=-20;l.y=Math.random()*650;}
+   ctx.save();ctx.translate(l.x,l.y);ctx.rotate(t*4+l.r);ctx.fillRect(-9,-4,18,8);ctx.restore();
+  });
+ }
+
+ if(document.getElementById('rain').checked){
+  ctx.strokeStyle='rgba(191,219,254,.85)';ctx.lineWidth=2;
+  drops.forEach(d=>{
+   d.y+=d.s;d.x+=3;
+   if(d.y>730){d.y=-20;d.x=Math.random()*1280;}
+   ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(d.x-6,d.y+24);ctx.stroke();
+  });
+ }
+
  const text=document.getElementById('prompt').value;
- ctx.fillStyle='rgba(0,0,0,.65)';
- ctx.fillRect(70,622,1140,70);
- ctx.fillStyle='white';
- ctx.font='bold 29px Arial';
- ctx.textAlign='center';
+ ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(70,622,1140,70);
+ ctx.fillStyle='white';ctx.font='bold 29px Arial';ctx.textAlign='center';
  ctx.fillText(text.substring(0,74),640,666);
 }
 draw();
 
-function fullscreen(){
- if(canvas.requestFullscreen)canvas.requestFullscreen();
-}
+function fullscreen(){if(canvas.requestFullscreen)canvas.requestFullscreen();}
 
-function ensureAudio(){
- if(!audioCtx){
-  audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-  audioDest=audioCtx.createMediaStreamDestination();
- }
- if(audioCtx.state=='suspended')audioCtx.resume();
-}
 function note(freq,delay){
  ensureAudio();
  const t=audioCtx.currentTime+delay;
  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
  o.type='sine';o.frequency.value=freq;
- g.gain.setValueAtTime(.18,t);
+ g.gain.setValueAtTime(.07,t);
  g.gain.exponentialRampToValueAtTime(.001,t+.34);
  o.connect(g);g.connect(audioCtx.destination);g.connect(audioDest);
  o.start(t);o.stop(t+.35);
@@ -136,31 +285,22 @@ function music(){
  .forEach((n,i)=>note(n,i*.5));
 }
 
-function talkPrompt(){
+function playVoiceOrTalk(){
  const text=document.getElementById('prompt').value.trim();
- const lang=document.getElementById('lang').value;
  const singing=text.toLowerCase().includes('sing')||text.toLowerCase().includes('imba');
+ if(singing)music();
+ if(playBlendedVoice())return;
+ const lang=document.getElementById('lang').value;
  speechSynthesis.cancel();
- if(singing){
-  music();
-  text.split(' ').forEach((word,i)=>{
-   const u=new SpeechSynthesisUtterance(word);
-   u.lang=lang=='sw'?'sw-KE':'en-US';
-   u.rate=.75;u.pitch=1+(i%5)*.18;
-   speechSynthesis.speak(u);
-  });
- }else{
-  const u=new SpeechSynthesisUtterance(text);
-  u.lang=lang=='sw'?'sw-KE':'en-US';
-  u.rate=.9;u.pitch=1.15;
-  speechSynthesis.speak(u);
- }
- document.getElementById('status').textContent=(singing?'🎵 Singing: ':'🗣️ Talking: ')+text;
+ const u=new SpeechSynthesisUtterance(text);
+ u.lang=lang=='sw'?'sw-KE':'en-US';u.rate=.9;u.pitch=1.15;
+ speechSynthesis.speak(u);
+ document.getElementById('status').textContent='No uploaded voice yet, using computer voice.';
 }
 
 function downloadVideo(){
  if(!ready){alert('Generate first');return;}
- ensureAudio();music();talkPrompt();start=Date.now();
+ ensureAudio();start=Date.now();
  const stream=new MediaStream([
   ...canvas.captureStream(30).getVideoTracks(),
   ...audioDest.stream.getAudioTracks()
@@ -171,10 +311,11 @@ function downloadVideo(){
  rec.onstop=function(){
   const url=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));
   document.getElementById('download').innerHTML='<a href="'+url+'" download="realistic-animal-cartoon.webm">⬇ Download Your 10 Second Video</a>';
-  document.getElementById('status').textContent='Video ready';
+  document.getElementById('status').textContent='Video ready with blended voice';
  };
  rec.start();
- document.getElementById('status').textContent='Recording 10 seconds...';
+ playVoiceOrTalk();
+ document.getElementById('status').textContent='Recording 10 seconds with your blended voice...';
  setTimeout(()=>rec.stop(),10000);
 }
 
