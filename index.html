@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cartoon Prompt Studio</title>
+<style>
+body{font-family:Arial;margin:0;background:#111827;color:#fff;text-align:center;padding:20px}
+h1{color:#ffd700}
+input{width:92%;max-width:650px;padding:15px;border-radius:12px;border:0;font-size:16px}
+button{background:#ffd700;border:0;padding:14px 20px;margin:10px 5px;border-radius:12px;font-weight:bold}
+canvas{width:92%;max-width:720px;background:#87ceeb;border-radius:16px;margin-top:15px}
+a{color:#ffd700;font-weight:bold}
+</style>
+</head>
+<body>
+<h1>🎬 Cartoon Prompt Studio</h1>
+<p>Type your idea and generate a cartoon video</p>
+<input id="prompt" value="A happy cat dancing in the rain in a village">
+<br>
+<button onclick="generate()">Generate Cartoon</button>
+<button onclick="downloadVideo()">Download Video</button>
+<p id="status"></p>
+<canvas id="c" width="1280" height="720"></canvas>
+<p id="download"></p>
+<script>
+const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
+let start=Date.now(),promptText='';
+function character(p){
+ if(p.includes('dog'))return'🐶';
+ if(p.includes('lion'))return'🦁';
+ if(p.includes('elephant'))return'🐘';
+ if(p.includes('girl'))return'👧🏾';
+ if(p.includes('boy')||p.includes('teacher'))return'👦🏾';
+ if(p.includes('rabbit'))return'🐰';
+ return'🐱';
+}
+function draw(){
+ const p=promptText.toLowerCase(),t=(Date.now()-start)/1000;
+ ctx.fillStyle=p.includes('night')?'#172554':'#87ceeb';
+ ctx.fillRect(0,0,1280,720);
+ ctx.font='90px Arial';
+ ctx.fillText(p.includes('night')?'🌙':'☀️',1080,120);
+ ctx.fillText('☁️ ☁️',120+Math.sin(t)*30,120);
+ ctx.fillStyle='#22c55e';ctx.fillRect(0,540,1280,180);
+ ctx.font='80px Arial';
+ ctx.fillText(p.includes('village')?'🏠 🌳 🏠 🌳':'🌳 🌻 🌳 🌻',180,560);
+ if(p.includes('rain')){
+  ctx.strokeStyle='#2563eb';ctx.lineWidth=4;
+  for(let i=0;i<70;i++){
+   let x=(i*47+t*300)%1280,y=(i*83+t*500)%720;
+   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-10,y+28);ctx.stroke();
+  }
+ }
+ let x=180+(t*90)%900;
+ let y=500-Math.abs(Math.sin(t*5))*90;
+ ctx.font='170px Arial';
+ ctx.fillText(character(p),x,y);
+ ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(140,620,1000,70);
+ ctx.fillStyle='#fff';ctx.font='bold 34px Arial';ctx.textAlign='center';
+ ctx.fillText(promptText,640,665);ctx.textAlign='left';
+ requestAnimationFrame(draw);
+}
+function generate(){
+ promptText=document.getElementById('prompt').value;
+ start=Date.now();
+ document.getElementById('status').textContent='Generating: '+promptText;
+}
+generate();draw();
+function downloadVideo(){
+ const stream=canvas.captureStream(30);
+ const rec=new MediaRecorder(stream,{mimeType:'video/webm'});
+ let chunks=[];
+ rec.ondataavailable=e=>chunks.push(e.data);
+ rec.onstop=()=>{
+  const url=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));
+  document.getElementById('download').innerHTML=
+  `<a href="${url}" download="my-cartoon.webm">⬇ Download Your Cartoon Video</a>`;
+ };
+ rec.start();
+ document.getElementById('status').textContent='Recording 6 seconds...';
+ setTimeout(()=>rec.stop(),6000);
+}
+</script>
+</body>
+</html>
