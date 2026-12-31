@@ -427,8 +427,43 @@ motionButtons.forEach(button=>{
   });
 });
 
+// ====================================// =====================================
+// OLUSH AND HADISH PHOTO UPLOAD
 // =====================================
-// PHOTO UPLOAD
+
+function setupCharacterUpload(inputId, previewId, characterName) {
+  const input = document.getElementById(inputId);
+  const preview = document.getElementById(previewId);
+
+  input.addEventListener("change", event => {
+    preview.innerHTML = "";
+
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      alert("Please select an image.");
+      return;
+    }
+
+    const img = document.createElement("img");
+    img.src = URL.createObjectURL(file);
+    img.alt = characterName;
+
+    img.style.width = "180px";
+    img.style.height = "220px";
+    img.style.objectFit = "cover";
+    img.style.borderRadius = "12px";
+
+    preview.appendChild(img);
+
+    console.log(characterName + " photograph uploaded.");
+  });
+}
+
+setupCharacterUpload("photos", "olushPreview", "Olush");
+setupCharacterUpload("hadishPhoto", "hadishPreview", "Hadish");
 // =====================================
 
 document.getElementById("photos").addEventListener("change",event=>{
