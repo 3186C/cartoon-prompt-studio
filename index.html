@@ -1,332 +1,323 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Voice To Picture Studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cartoon Prompt Studio | Olunga the Storyman</title>
+
 <style>
-body{font-family:Arial;margin:0;background:#111827;color:white;text-align:center;padding:14px}
-h1{color:#ffd700}
-textarea{width:94%;max-width:760px;padding:14px;border-radius:12px;border:0;font-size:16px;margin:6px}
-button{background:#ffd700;border:0;padding:15px 18px;margin:4px;border-radius:12px;font-weight:bold;font-size:16px}
-button.record{background:#ef4444;color:white}
-canvas{width:100%;max-width:980px;height:auto;display:block;margin:12px auto;background:#000;border-radius:16px}
-audio{width:94%;max-width:760px;margin:8px}
-a{color:#ffd700;font-weight:bold;font-size:18px}
-.thumb{display:inline-block;width:220px;margin:8px;vertical-align:top}
-.thumb img{width:220px;height:124px;object-fit:cover;border-radius:12px;border:3px solid #ffd700}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #101323;
+  color: white;
+}
+
+header {
+  text-align: center;
+  padding: 28px 15px;
+  background: linear-gradient(120deg,#171c3b,#542b87);
+}
+
+header h1 {
+  color: #ffd45c;
+  font-size: 30px;
+}
+
+header p {
+  margin-top: 10px;
+  color: #ddd;
+}
+
+.container {
+  max-width: 950px;
+  margin: 25px auto;
+  padding: 18px;
+}
+
+.panel {
+  background: #1d2238;
+  border: 1px solid #343b5c;
+  border-radius: 16px;
+  padding: 22px;
+  margin-bottom: 20px;
+}
+
+h2 {
+  color: #ffd45c;
+  margin-bottom: 16px;
+}
+
+label {
+  display: block;
+  margin: 15px 0 8px;
+  font-weight: bold;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 13px;
+  border-radius: 9px;
+  border: 1px solid #555;
+  background: #101323;
+  color: white;
+}
+
+textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+button {
+  border: none;
+  padding: 13px 20px;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  margin: 7px 4px 7px 0;
+}
+
+.record {
+  background: #e63946;
+  color: white;
+}
+
+.stop {
+  background: #555d75;
+  color: white;
+}
+
+.generate {
+  background: #ffd45c;
+  color: #171717;
+  width: 100%;
+  margin-top: 15px;
+}
+
+.preview {
+  background: #090d1b;
+  border-radius: 12px;
+  min-height: 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 12px;
+}
+
+.preview img, .preview video {
+  max-width: 100%;
+  max-height: 420px;
+  border-radius: 10px;
+}
+
+video {
+  width: 100%;
+}
+
+#status {
+  color: #ffd45c;
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  background: #171c3b;
+  margin-top: 30px;
+}
+
+footer h2 {
+  color: #ffd45c;
+  font-size: 25px;
+}
+
+.small {
+  color: #aaa;
+  font-size: 13px;
+  margin-top: 10px;
+}
+
+@media(max-width:600px) {
+  header h1 { font-size: 23px; }
+  .container { padding: 12px; }
+}
 </style>
 </head>
+
 <body>
-<h1>🎙️ Talk, I Will Make The Pictures</h1>
-<p>Just record and describe your story sentence by sentence. Pause after every sentence.</p>
 
-<button class="record" onclick="startRecording()">🔴 Start Recording</button>
-<button onclick="stopRecording()">⏹ Stop Recording</button>
-<p id="recordStatus">Microphone not started</p>
-<audio id="voicePlayer" controls></audio>
+<header>
+  <h1>🎬 CARTOON PROMPT STUDIO</h1>
+  <p>Turn your voice and photographs into amazing stories!</p>
+</header>
 
-<textarea id="transcript" rows="6" placeholder="What you say will be written here"></textarea>
-<textarea id="sceneList" rows="6" placeholder="Picture descriptions detected from your voice"></textarea>
+<main class="container">
 
-<br>
-<button onclick="generatePictures()">Generate Pictures Again</button>
-<button onclick="preview()">▶ Preview Video</button>
-<button onclick="downloadVideo()">⬇ Download Final Video</button>
-<button onclick="fullscreen()">⛶ Full Screen</button>
+  <section class="panel">
+    <h2>📸 1. Upload Your Pictures</h2>
 
-<p id="status">Tap Start Recording and talk</p>
-<canvas id="canvas" width="1280" height="720"></canvas>
-<div id="thumbs"></div>
-<p id="download"></p>
+    <label>Select photographs</label>
+    <input type="file" id="photos" accept="image/*" multiple>
+
+    <div class="preview" id="photoPreview" style="margin-top:15px">
+      Your uploaded pictures will appear here.
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>🎙️ 2. Record Your Story</h2>
+
+    <p>Press record and tell your story in your own voice.</p>
+
+    <button class="record" id="recordBtn">🔴 Start Recording</button>
+    <button class="stop" id="stopBtn" disabled>⏹ Stop Recording</button>
+
+    <p id="status">Ready to record.</p>
+
+    <audio id="audioPreview" controls style="width:100%;margin-top:15px;display:none"></audio>
+  </section>
+
+  <section class="panel">
+    <h2>✍️ 3. Give Your Story a Title</h2>
+
+    <label>Story title</label>
+    <input type="text" id="storyTitle" placeholder="Enter your story title">
+
+    <label>Additional instructions (optional)</label>
+    <textarea id="instructions" placeholder="Describe the cartoon style, characters, setting or other details you want..."></textarea>
+  </section>
+
+  <section class="panel">
+    <h2>🎥 4. Your Animated Story</h2>
+
+    <div class="preview" id="videoPreview">
+      Your generated story video will appear here.
+    </div>
+
+    <button class="generate" id="generateBtn">
+      ✨ GENERATE MY CARTOON STORY
+    </button>
+
+    <p class="small">
+      AI animation generation will be connected in the next development stage.
+    </p>
+  </section>
+
+</main>
+
+<footer>
+  <h2>Olunga the Storyman</h2>
+  <p>Every voice has a story. Every story comes alive.</p>
+</footer>
 
 <script>
-const canvas=document.getElementById('canvas');
-const ctx=canvas.getContext('2d');
-let scenes=[],sceneImages={},sceneUrls={},cues=[{time:0,type:'intro'}],captions=[];
-let myName='My Podcast',myTopic='Our Topic Today';
-let ready=false,playing=false,start=Date.now();
-let audioCtx,audioDest,voiceBuffer=null,voiceSource=null;
-let mediaRecorder=null,recordChunks=[],recordStart=0,recordTimer=null;
-let recognition=null,finalTranscript='';
+let mediaRecorder;
+let audioChunks = [];
+let audioBlob = null;
+let stream = null;
 
-function ensureAudio(){
- if(!audioCtx){
-  audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-  audioDest=audioCtx.createMediaStreamDestination();
- }
- if(audioCtx.state=='suspended')audioCtx.resume();
-}
+const recordBtn = document.getElementById("recordBtn");
+const stopBtn = document.getElementById("stopBtn");
+const statusText = document.getElementById("status");
+const audioPreview = document.getElementById("audioPreview");
 
-async function startRecording(){
- try{
-  ensureAudio();
-  finalTranscript='';captions=[];scenes=[];sceneImages={};sceneUrls={};ready=false;
-  myName='My Podcast';myTopic='Our Topic Today';
-  document.getElementById('transcript').value='';
-  document.getElementById('sceneList').value='';
-  document.getElementById('thumbs').innerHTML='';
+recordBtn.addEventListener("click", async () => {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({audio:true});
 
-  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
-  recordChunks=[];
-  mediaRecorder=new MediaRecorder(stream);
-  mediaRecorder.ondataavailable=e=>recordChunks.push(e.data);
-  mediaRecorder.onstop=async ()=>{
-   stream.getTracks().forEach(t=>t.stop());
-   clearInterval(recordTimer);
-   if(recognition){try{recognition.stop();}catch(e){}}
-   const blob=new Blob(recordChunks,{type:mediaRecorder.mimeType||'audio/webm'});
-   document.getElementById('voicePlayer').src=URL.createObjectURL(blob);
-   voiceBuffer=await audioCtx.decodeAudioData(await blob.arrayBuffer());
-   document.getElementById('recordStatus').textContent='✅ Voice recorded: '+voiceBuffer.duration.toFixed(1)+' seconds';
-   detectDescriptions();
-   if(scenes.length)generatePictures();
-   else document.getElementById('status').textContent='I did not detect descriptions. Talk sentence by sentence.';
-  };
+    audioChunks = [];
 
-  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SpeechRecognition){document.getElementById('recordStatus').textContent='Use Chrome browser.';return;}
-  recognition=new SpeechRecognition();
-  recognition.continuous=true;
-  recognition.interimResults=true;
-  recognition.lang='en-KE';
-  recognition.onresult=e=>{
-   let interim='';
-   for(let i=e.resultIndex;i<e.results.length;i++){
-    const text=e.results[i][0].transcript.trim();
-    if(e.results[i].isFinal){
-     finalTranscript+=text+'. ';
-     const now=(Date.now()-recordStart)/1000;
-     const words=text.split(/\s+/).length;
-     captions.push({time:Math.max(0,now-words*0.38),text:text});
-    }else interim+=text;
-   }
-   document.getElementById('transcript').value=(finalTranscript+interim).trim();
-  };
-  recognition.onerror=()=>{};
-  recognition.start();
+    mediaRecorder = new MediaRecorder(stream);
 
-  mediaRecorder.start();
-  recordStart=Date.now();
-  document.getElementById('recordStatus').textContent='🔴 Recording... just talk and describe';
-  recordTimer=setInterval(()=>{
-   document.getElementById('recordStatus').textContent='🔴 Recording... '+Math.floor((Date.now()-recordStart)/1000)+' seconds';
-  },500);
- }catch(e){
-  document.getElementById('recordStatus').textContent='Microphone blocked. Allow microphone.';
- }
-}
-function stopRecording(){
- if(mediaRecorder&&mediaRecorder.state=='recording')mediaRecorder.stop();
-}
+    mediaRecorder.ondataavailable = event => {
+      if (event.data.size > 0) {
+        audioChunks.push(event.data);
+      }
+    };
 
-function detectDescriptions(){
- const text=document.getElementById('transcript').value.trim();
+    mediaRecorder.onstop = () => {
+      audioBlob = new Blob(audioChunks, {
+        type: mediaRecorder.mimeType
+      });
 
- const nameMatch=text.match(/my name is\s+([A-Za-z]+)/i);
- if(nameMatch)myName=nameMatch[1];
+      const audioURL = URL.createObjectURL(audioBlob);
+      audioPreview.src = audioURL;
+      audioPreview.style.display = "block";
 
- const topicMatch=text.match(/topic today is\s+([^.!?]+)/i)||text.match(/our topic is\s+([^.!?]+)/i);
- if(topicMatch)myTopic=topicMatch[1].trim();
+      stream.getTracks().forEach(track => track.stop());
 
- let sentences=text.split(/[.!?]+/).map(s=>s.trim()).filter(s=>s.length>8);
- scenes=[];
- sentences.forEach(sentence=>{
-  const low=sentence.toLowerCase();
-  if(low.includes('welcome guys'))return;
-  if(low.includes('my name is'))return;
-  if(low.includes('topic today is')||low.includes('our topic is'))return;
-  if(low.includes('end of our story')||low.includes('end of the story'))return;
-  let clean=sentence.replace(/^(scene|episode|number|part)\s+(one|two|three|four|five|six|seven|eight|nine|ten|\d+)[,\s]*/i,'').trim();
-  if(clean.length>8)scenes.push({number:scenes.length+1,description:clean});
- });
+      statusText.textContent = "Recording saved! You can listen to your story.";
+    };
 
- document.getElementById('sceneList').value=scenes.map(s=>'Picture '+s.number+': '+s.description).join('\n\n');
- buildCues();
- return scenes;
-}
+    mediaRecorder.start();
 
-function buildCues(){
- cues=[{time:0,type:'intro'}];
- const total=voiceBuffer?voiceBuffer.duration:20;
- // topic screen after intro, then pictures spread through the voice
- cues.push({time:Math.min(4,total*0.15),type:'topic'});
- scenes.forEach((s,i)=>{
-  const time=total*(0.18+0.82*(i/(Math.max(1,scenes.length))));
-  cues.push({time:time,type:'scene',number:s.number});
- });
- cues.sort((a,b)=>a.time-b.time);
-}
+    recordBtn.disabled = true;
+    stopBtn.disabled = false;
 
-function loadImage(url){
- return new Promise((resolve,reject)=>{
-  const img=new Image();img.crossOrigin='anonymous';
-  const timer=setTimeout(()=>reject(new Error('timeout')),90000);
-  img.onload=()=>{clearTimeout(timer);resolve(img);};
-  img.onerror=()=>{clearTimeout(timer);reject(new Error('failed'));};
-  img.src=url;
- });
-}
-
-function makePrompt(scene){
- return 'same adult African gentleman teacher, handsome, short black hair, clean shaven, wearing the same elegant dark blue suit, white shirt and tie, same face in every picture, '+
- scene.description+
- ', wide cinematic full scene, main subject large and clearly visible, full body view, beautiful realistic cartoon that looks like a real photograph, photorealistic 3D cartoon, smart mature style, cinematic lighting, highly detailed realistic face and environment, not childish, absolutely no bees, no insects, no butterflies, no close-up flowers, no text, no words, no watermark';
-}
-
-function showThumbs(){
- const box=document.getElementById('thumbs');
- box.innerHTML='<h3>Your pictures:</h3>';
- scenes.forEach(scene=>{
-  if(!sceneUrls[scene.number])return;
-  const div=document.createElement('div');div.className='thumb';
-  div.innerHTML='<img src="'+sceneUrls[scene.number]+'"><br><b>Picture '+scene.number+'</b><br>';
-  const btn=document.createElement('button');
-  btn.textContent='🔄 Regenerate '+scene.number;
-  btn.onclick=()=>regenerate(scene.number);
-  div.appendChild(btn);box.appendChild(div);
- });
-}
-async function generateOne(scene){
- const url='https://image.pollinations.ai/prompt/'+encodeURIComponent(makePrompt(scene))+'?width=1280&height=720&seed='+(Math.floor(Math.random()*999999)+scene.number)+'&nologo=true';
- sceneImages[scene.number]=await loadImage(url);
- sceneUrls[scene.number]=url;showThumbs();
-}
-async function regenerate(number){
- detectDescriptions();
- const scene=scenes.find(s=>s.number==number);if(!scene)return;
- document.getElementById('status').textContent='Regenerating picture '+number+'...';
- try{
-  await generateOne(scene);
-  ready=scenes.every(s=>sceneImages[s.number]);
-  document.getElementById('status').textContent='✅ Picture '+number+' changed.';
- }catch(e){document.getElementById('status').textContent='Failed. Tap regenerate again.';}
-}
-async function generatePictures(){
- detectDescriptions();
- if(!scenes.length){alert('Record your voice first and describe the story.');return;}
- ready=false;sceneImages={};sceneUrls={};
- document.getElementById('thumbs').innerHTML='';
- for(const scene of scenes){
-  document.getElementById('status').textContent='Generating picture '+scene.number+': '+scene.description;
-  try{await generateOne(scene);}
-  catch(e){document.getElementById('status').textContent='Picture '+scene.number+' failed. Tap Generate Pictures Again.';return;}
- }
- ready=true;start=Date.now();buildCues();
- document.getElementById('status').textContent='✅ All your descriptions are now pictures. Preview the video.';
-}
-
-function drawCover(img,zoom,xMove,yMove){
- const scale=Math.max(1280/img.width,720/img.height)*zoom;
- const w=img.width*scale,h=img.height*scale;
- ctx.drawImage(img,(1280-w)/2+xMove,(720-h)/2+yMove,w,h);
-}
-function wrapLines(text,maxWidth){
- const words=text.split(/\s+/);let lines=[],line='';
- for(const word of words){
-  const test=line?line+' '+word:word;
-  if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}
-  else line=test;
- }
- if(line)lines.push(line);
- return lines;
-}
-function drawCenter(text,y,maxWidth,lineHeight){
- wrapLines(text,maxWidth).forEach((line,i)=>ctx.fillText(line,640,y+i*lineHeight));
-}
-function currentCue(t){
- let current=cues[0];
- for(const cue of cues)if(t>=cue.time)current=cue;
- return current;
-}
-function drawCaption(t){
- let text='';
- for(const c of captions)if(t>=c.time)text=c.text;
- if(!text)return;
- ctx.font='bold 34px Arial';ctx.textAlign='center';
- const lines=wrapLines(text,1080).slice(-3);
- const h=lines.length*42+24;
- ctx.fillStyle='rgba(0,0,0,0.72)';
- ctx.fillRect(70,720-h-18,1140,h);
- ctx.fillStyle='white';
- lines.forEach((line,i)=>ctx.fillText(line,640,720-h+28+i*42));
-}
-function draw(){
- requestAnimationFrame(draw);
- const total=voiceBuffer?voiceBuffer.duration:20;
- const t=playing?Math.min((Date.now()-start)/1000,total):((Date.now()-start)/1000)%total;
- const cue=currentCue(t);const age=t-cue.time;
- ctx.fillStyle='#000';ctx.fillRect(0,0,1280,720);
- ctx.save();ctx.globalAlpha=Math.min(1,age/0.45);
- if(cue.type=='intro'){
-  const g=ctx.createLinearGradient(0,0,1280,720);
-  g.addColorStop(0,'#0f172a');g.addColorStop(1,'#7c2d12');
-  ctx.fillStyle=g;ctx.fillRect(0,0,1280,720);
-  ctx.font='110px Arial';ctx.textAlign='center';ctx.fillText('🎙️',640,240);
-  ctx.fillStyle='#ffd700';ctx.font='bold 58px Arial';ctx.fillText('Welcome Guys',640,370);
-  ctx.fillStyle='white';ctx.font='bold 64px Arial';ctx.fillText(myName,640,460);
- }else if(cue.type=='topic'){
-  const g=ctx.createLinearGradient(0,0,1280,720);
-  g.addColorStop(0,'#1e3a8a');g.addColorStop(1,'#7c2d12');
-  ctx.fillStyle=g;ctx.fillRect(0,0,1280,720);
-  ctx.fillStyle='#ffd700';ctx.font='bold 44px Arial';ctx.textAlign='center';
-  ctx.fillText('OUR TOPIC TODAY IS',640,200);
-  ctx.fillStyle='white';ctx.font='bold 72px Arial';
-  drawCenter(myTopic,320,1050,84);
- }else{
-  const img=sceneImages[cue.number];
-  if(img){
-   const loop=(age%6)/6;
-   drawCover(img,1.04+loop*0.13,Math.sin(loop*Math.PI*2)*26,Math.cos(loop*Math.PI*2)*10);
-  }else{
-   ctx.fillStyle='#334155';ctx.fillRect(0,0,1280,720);
-   ctx.fillStyle='white';ctx.font='bold 46px Arial';ctx.textAlign='center';
-   ctx.fillText('Generating picture '+cue.number+'...',640,360);
+    statusText.textContent = "🔴 Recording your story...";
+  } catch (error) {
+    statusText.textContent = "Please allow microphone access and try again.";
   }
- }
- ctx.restore();
- drawCaption(t);
- if(playing){
-  ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(0,706,1280,14);
-  ctx.fillStyle='#ffd700';ctx.fillRect(0,706,1280*(t/total),14);
- }
-}
-draw();
+});
 
-function fullscreen(){if(canvas.requestFullscreen)canvas.requestFullscreen();}
-function playVoice(){
- ensureAudio();
- if(!voiceBuffer){alert('Record your voice first');return false;}
- if(voiceSource){try{voiceSource.stop();}catch(e){}}
- const source=audioCtx.createBufferSource();source.buffer=voiceBuffer;
- const gain=audioCtx.createGain();
- source.connect(gain);gain.connect(audioCtx.destination);gain.connect(audioDest);
- source.start();voiceSource=source;return true;
-}
-function preview(){
- if(!ready){alert('Generate pictures first');return;}
- buildCues();if(!playVoice())return;
- playing=true;start=Date.now();
- setTimeout(()=>{playing=false;start=Date.now();},voiceBuffer.duration*1000);
-}
-function downloadVideo(){
- if(!ready){alert('Generate pictures first');return;}
- if(!voiceBuffer){alert('Record your voice first');return;}
- ensureAudio();buildCues();
- const seconds=voiceBuffer.duration;
- const stream=new MediaStream([...canvas.captureStream(30).getVideoTracks(),...audioDest.stream.getAudioTracks()]);
- const rec=new MediaRecorder(stream,{mimeType:'video/webm'});
- let chunks=[];rec.ondataavailable=e=>chunks.push(e.data);
- rec.onstop=function(){
-  playing=false;start=Date.now();
-  const url=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));
-  document.getElementById('download').innerHTML='<a href="'+url+'" download="my-voice-video.webm">⬇ Download Final Video</a>';
-  document.getElementById('status').textContent='✅ Final video ready';
- };
- rec.start();playing=true;start=Date.now();playVoice();
- document.getElementById('status').textContent='Creating final video...';
- setTimeout(()=>rec.stop(),seconds*1000);
-}
+stopBtn.addEventListener("click", () => {
+  if (mediaRecorder && mediaRecorder.state === "recording") {
+    mediaRecorder.stop();
+    recordBtn.disabled = false;
+    stopBtn.disabled = true;
+  }
+});
+
+document.getElementById("photos").addEventListener("change", event => {
+  const preview = document.getElementById("photoPreview");
+  preview.innerHTML = "";
+
+  Array.from(event.target.files).forEach(file => {
+    if (!file.type.startsWith("image/")) return;
+
+    const img = document.createElement("img");
+    img.src = URL.createObjectURL(file);
+    img.alt = "Uploaded story photograph";
+    img.style.width = "130px";
+    img.style.height = "130px";
+    img.style.objectFit = "cover";
+    img.style.margin = "5px";
+
+    preview.appendChild(img);
+  });
+});
+
+document.getElementById("generateBtn").addEventListener("click", () => {
+  const title = document.getElementById("storyTitle").value.trim();
+  const photos = document.getElementById("photos").files;
+
+  if (!title) {
+    alert("Please enter your story title.");
+    return;
+  }
+
+  if (!audioBlob) {
+    alert("Please record your story first.");
+    return;
+  }
+
+  if (photos.length === 0) {
+    alert("Please upload at least one photograph.");
+    return;
+  }
+
+  alert("Excellent! Your pictures and voice recording are ready. The AI animation engine will be connected in our next stage.");
+});
 </script>
+
 </body>
 </html>
