@@ -3,104 +3,62 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>My Smart Podcast Video Studio</title>
+<title>Voice To Picture Podcast Studio</title>
 <style>
 body{font-family:Arial;margin:0;background:#111827;color:white;text-align:center;padding:14px}
 h1{color:#ffd700;margin:6px}
-textarea,input{width:94%;max-width:720px;padding:14px;border-radius:12px;border:0;font-size:16px;margin:6px}
+textarea,input{width:94%;max-width:760px;padding:14px;border-radius:12px;border:0;font-size:16px;margin:6px}
 button{background:#ffd700;border:0;padding:13px 15px;margin:4px;border-radius:12px;font-weight:bold}
-button.tab{background:#334155;color:white}
-button.tab.active{background:#ffd700;color:black}
 button.record{background:#ef4444;color:white}
 canvas{width:100%;max-width:980px;height:auto;display:block;margin:12px auto;background:#000;border-radius:16px}
 a{color:#ffd700;font-weight:bold;font-size:18px}
-.sceneBox{display:none}
-.sceneBox.active{display:block}
-audio{width:94%;max-width:720px;margin:8px}
-.card{background:#1f2937;border:2px solid #ffd700;border-radius:16px;padding:12px;margin:12px auto;max-width:760px}
+audio{width:94%;max-width:760px;margin:8px}
+.card{background:#1f2937;border:2px solid #ffd700;border-radius:16px;padding:12px;margin:12px auto;max-width:800px}
 </style>
 </head>
 <body>
-<h1 id="title">🎙️ My Smart Podcast Video Studio</h1>
+<h1>🎙️ Voice To Picture Podcast Studio</h1>
 
 <input id="myName" placeholder="Your name, example: Brian">
-<input id="topic" placeholder="Topic, example: Why clean water matters">
-
-<p><b>Write picture prompts. You can use up to 15 scenes.</b></p>
-<div id="tabs"></div>
-<div id="scenes"></div>
-
-<div class="card">
-<h2>📸 Upload Your Photo</h2>
-<input type="file" id="photoFile" accept="image/*" style="background:white;color:black">
-<p id="photoStatus">No photo uploaded yet</p>
-</div>
+<input id="topic" placeholder="Update topic, example: Why clean water matters">
 
 <div class="card">
 <h2>🎙️ Record Your Voice</h2>
 <p>Say it like this:</p>
-<p><b>“Welcome guys, my name is Brian. Our topic today is clean water. Scene one... Scene two... Scene three...”</b></p>
+<p><b>“Welcome guys, my name is Brian. Our topic today is clean water. Scene one, an adult man fetching clean water at a river. Scene two, adult people cleaning plastic from the river. Scene three, children and animals drinking clean water happily.”</b></p>
 <button class="record" onclick="startRecording()">🔴 Start Recording</button>
 <button onclick="stopRecording()">⏹ Stop Recording</button>
 <p id="recordStatus">Microphone not started</p>
-<p id="heard"></p>
 <audio id="voicePlayer" controls></audio>
-<textarea id="cueText" rows="5" placeholder="Detected cues will appear here"></textarea>
 </div>
 
-<button onclick="generateAll()">Generate Pictures</button>
+<div class="card">
+<h2>📝 Words The Website Heard</h2>
+<textarea id="transcript" rows="7" placeholder="Your spoken words will appear here. You can correct them before generating pictures."></textarea>
+<textarea id="sceneList" rows="7" placeholder="Detected scenes will appear here"></textarea>
+</div>
+
+<button onclick="generateFromVoice()">Generate Pictures From My Voice</button>
 <button onclick="preview()">▶ Preview Video</button>
 <button onclick="downloadVideo()">⬇ Download Final Video</button>
 <button onclick="fullscreen()">⛶ Full Screen</button>
 
-<p id="status">Upload photo, write prompts, generate pictures, then record voice</p>
+<p id="status">Write topic, then record your voice</p>
 <canvas id="canvas" width="1280" height="720"></canvas>
 <p id="download"></p>
 
 <script>
 const canvas=document.getElementById('canvas');
 const ctx=canvas.getContext('2d');
-let sceneImages={},myPhoto=null,ready=false,start=Date.now(),playing=false;
+let sceneImages={},scenes=[],cues=[{time:0,type:'intro'}],ready=false;
+let start=Date.now(),playing=false;
 let audioCtx,audioDest,voiceBuffer=null,voiceSource=null;
 let mediaRecorder=null,recordChunks=[],recordStart=0,recordTimer=null;
-let recognition=null,cues=[{time:0,type:'presenter'}],lastCueKey='',lastCueTime=-10;
-
-const MAX=15;
-const examples=[
-"adult Kenyan man fetching clean water at a river, realistic",
-"dirty river with plastic waste, adult people looking concerned, realistic",
-"adult community members cleaning a river together, realistic",
-"adult farmers planting trees near a river, realistic",
-"wild animals drinking clean water in nature, realistic",
-"adult health worker teaching hand washing, realistic",
-"happy adult community with clean water and sunshine, realistic"
-];
-
-const tabs=document.getElementById('tabs');
-const scenes=document.getElementById('scenes');
-for(let i=0;i<MAX;i++){
- const b=document.createElement('button');
- b.textContent=(i+1);
- b.className='tab'+(i==0?' active':'');
- b.onclick=()=>showScene(i);
- tabs.appendChild(b);
- const div=document.createElement('div');
- div.className='sceneBox'+(i==0?' active':'');
- div.innerHTML='<textarea id="prompt'+i+'" rows="3" placeholder="Scene '+(i+1)+' picture prompt">'+(examples[i]||'')+'</textarea>';
- scenes.appendChild(div);
-}
-function showScene(n){
- document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('active',i==n));
- document.querySelectorAll('.sceneBox').forEach((d,i)=>d.classList.toggle('active',i==n));
-}
+let recognition=null,finalTranscript='',cueTimes={},topicTime=null,introTime=0;
 
 const nameInput=document.getElementById('myName');
 nameInput.value=localStorage.getItem('podcastName')||'';
-function updateName(){
- localStorage.setItem('podcastName',nameInput.value.trim());
- document.getElementById('title').textContent=nameInput.value.trim()?'🎙️ '+nameInput.value.trim():'🎙️ My Smart Podcast Video Studio';
-}
-nameInput.addEventListener('input',updateName);updateName();
+nameInput.addEventListener('input',()=>localStorage.setItem('podcastName',nameInput.value.trim()));
 
 function ensureAudio(){
  if(!audioCtx){
@@ -110,100 +68,32 @@ function ensureAudio(){
  if(audioCtx.state=='suspended')audioCtx.resume();
 }
 
-function cartoonize(img){
- const c=document.createElement('canvas');c.width=900;c.height=900;
- const x=c.getContext('2d');
- const scale=Math.max(900/img.width,900/img.height);
- const w=img.width*scale,h=img.height*scale;
- x.filter='saturate(1.55) contrast(1.18) brightness(1.05)';
- x.drawImage(img,(900-w)/2,(900-h)/2,w,h);
- const data=x.getImageData(0,0,900,900),d=data.data;
- for(let i=0;i<d.length;i+=4){
-  d[i]=Math.round(d[i]/34)*34;
-  d[i+1]=Math.round(d[i+1]/34)*34;
-  d[i+2]=Math.round(d[i+2]/34)*34;
- }
- x.putImageData(data,0,0);
- return c;
-}
+const numberWords={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:10,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15};
+numberWords.nine=9;
 
-document.getElementById('photoFile').addEventListener('change',e=>{
- const file=e.target.files[0];if(!file)return;
- const img=new Image();
- img.onload=()=>{
-  myPhoto=cartoonize(img);
-  document.getElementById('photoStatus').textContent='✅ Photo uploaded';
- };
- img.src=URL.createObjectURL(file);
-});
-
-function loadImage(url){
- return new Promise((resolve,reject)=>{
-  const img=new Image();img.crossOrigin='anonymous';
-  img.onload=()=>resolve(img);img.onerror=reject;img.src=url;
- });
-}
-
-async function generateAll(){
- ready=false;sceneImages={};
- let count=0;
- for(let i=0;i<MAX;i++){
-  const prompt=document.getElementById('prompt'+i).value.trim();
-  if(!prompt)continue;
-  count++;
-  showScene(i);
-  document.getElementById('status').textContent='Generating realistic picture for Scene '+(i+1)+'...';
-  const full=prompt+', photorealistic smart cartoon, mature educational documentary style, adults only, cinematic lighting, highly detailed, realistic faces, realistic environment, not childish, no text, no words, no watermark';
-  const seed=Math.floor(Math.random()*999999)+i;
-  const url='https://image.pollinations.ai/prompt/'+encodeURIComponent(full)+'?width=1280&height=720&seed='+seed+'&nologo=true';
-  try{sceneImages[i]=await loadImage(url);}
-  catch(e){
-   document.getElementById('status').textContent='Scene '+(i+1)+' picture failed. Tap Generate Pictures again.';
-   return;
-  }
- }
- ready=count>0;start=Date.now();
- document.getElementById('status').textContent='✅ '+count+' realistic pictures ready. Now record your voice.';
-}
-
-const numberWords={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,wan:1,too:2,to:2,for:4};
-
-function addCue(type,index){
+function detectCueTime(text){
+ const s=' '+text.toLowerCase()+' ';
  const now=(Date.now()-recordStart)/1000;
- const key=type+'-'+index;
- if(key==lastCueKey&&now-lastCueTime<4)return;
- lastCueKey=key;lastCueTime=now;
- cues.push({time:Math.max(0,now-0.25),type:type,index:index});
- updateCueText();
-}
-
-function updateCueText(){
- document.getElementById('cueText').value=cues.map(c=>{
-  if(c.type=='presenter')return c.time.toFixed(1)+'s = SHOW ME';
-  if(c.type=='topic')return c.time.toFixed(1)+'s = SHOW TOPIC';
-  return c.time.toFixed(1)+'s = SHOW SCENE '+(c.index+1);
- }).join('\n');
-}
-
-function listenForCues(text){
- const s=' '+text.toLowerCase().replace(/[^a-z0-9 ]/g,' ')+' ';
- document.getElementById('heard').textContent='Heard: '+text;
-
- if(s.includes(' welcome ')||s.includes(' my name is '))addCue('presenter',0);
- if(s.includes(' topic today is ')||s.includes(' our topic is ')||s.includes(' topic is '))addCue('topic',0);
-
+ if(s.includes(' welcome ')||s.includes(' my name is '))introTime=0;
+ if((s.includes(' topic today is ')||s.includes(' our topic is ')||s.includes(' topic is '))&&topicTime===null){
+  topicTime=Math.max(0,now-0.3);
+ }
  const regex=/(scene|episode|number|part)\s+(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|\d{1,2})/g;
  let m;
  while((m=regex.exec(s))!==null){
-  let n=isNaN(m[2])?numberWords[m[2]]:parseInt(m[2]);
-  if(n>=1&&n<=15)addCue('scene',n-1);
+  const n=isNaN(m[2])?numberWords[m[2]]:parseInt(m[2]);
+  if(n>=1&&n<=15&&cueTimes[n]===undefined)cueTimes[n]=Math.max(0,now-0.3);
  }
 }
 
 async function startRecording(){
  try{
   ensureAudio();
-  cues=[{time:0,type:'presenter'}];lastCueKey='';lastCueTime=-10;updateCueText();
+  finalTranscript='';cueTimes={};topicTime=null;introTime=0;
+  document.getElementById('transcript').value='';
+  document.getElementById('sceneList').value='';
+  scenes=[];sceneImages={};ready=false;
+
   const stream=await navigator.mediaDevices.getUserMedia({audio:true});
   recordChunks=[];
   mediaRecorder=new MediaRecorder(stream);
@@ -216,29 +106,40 @@ async function startRecording(){
    document.getElementById('voicePlayer').src=URL.createObjectURL(blob);
    voiceBuffer=await audioCtx.decodeAudioData(await blob.arrayBuffer());
    document.getElementById('recordStatus').textContent='✅ Voice recorded: '+voiceBuffer.duration.toFixed(1)+' seconds';
-   document.getElementById('status').textContent='✅ Voice and scene cues ready. Preview the video.';
+   parseScenes();
+   if(scenes.length){
+    document.getElementById('status').textContent='Generating pictures from your voice descriptions...';
+    generateFromVoice();
+   }else{
+    document.getElementById('status').textContent='No scene found. Say clearly: Scene one, then describe the picture.';
+   }
   };
 
   const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(SpeechRecognition){
-   recognition=new SpeechRecognition();
-   recognition.continuous=true;
-   recognition.interimResults=true;
-   recognition.lang='en-KE';
-   recognition.onresult=e=>{
-    let text='';
-    for(let i=e.resultIndex;i<e.results.length;i++)text+=e.results[i][0].transcript+' ';
-    listenForCues(text);
-   };
-   recognition.onerror=()=>{};
-   try{recognition.start();}catch(e){}
-  }else{
-   document.getElementById('heard').textContent='Speech listening is not supported in this browser. Use Chrome.';
+  if(!SpeechRecognition){
+   document.getElementById('recordStatus').textContent='Use Chrome browser for voice listening.';
+   return;
   }
+  recognition=new SpeechRecognition();
+  recognition.continuous=true;
+  recognition.interimResults=true;
+  recognition.lang='en-KE';
+  recognition.onresult=e=>{
+   let interim='';
+   for(let i=e.resultIndex;i<e.results.length;i++){
+    const text=e.results[i][0].transcript;
+    detectCueTime(text);
+    if(e.results[i].isFinal)finalTranscript+=text+' ';
+    else interim+=text;
+   }
+   document.getElementById('transcript').value=(finalTranscript+interim).trim();
+  };
+  recognition.onerror=()=>{};
+  recognition.start();
 
   mediaRecorder.start();
   recordStart=Date.now();
-  document.getElementById('recordStatus').textContent='🔴 Recording... Say: Welcome guys, my name is...';
+  document.getElementById('recordStatus').textContent='🔴 Recording... Welcome guys, my name is...';
   recordTimer=setInterval(()=>{
    const sec=Math.floor((Date.now()-recordStart)/1000);
    document.getElementById('recordStatus').textContent='🔴 Recording... '+sec+' seconds';
@@ -253,15 +154,88 @@ function stopRecording(){
  else document.getElementById('recordStatus').textContent='Tap Start Recording first.';
 }
 
+function parseScenes(){
+ const text=document.getElementById('transcript').value.trim();
+ const regex=/(scene|episode|number|part)\s+(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|\d{1,2})\b/gi;
+ let matches=[...text.matchAll(regex)];
+ scenes=[];
+
+ for(let i=0;i<matches.length;i++){
+  const m=matches[i];
+  const n=isNaN(m[2])?numberWords[m[2].toLowerCase()]:parseInt(m[2]);
+  const descStart=m.index+m[0].length;
+  const descEnd=i+1<matches.length?matches[i+1].index:text.length;
+  let description=text.substring(descStart,descEnd)
+   .replace(/^[\s,.:;-]+/,'')
+   .trim();
+  if(description.length>3){
+   scenes.push({number:n,description:description});
+  }
+ }
+
+ // remove duplicates, keep first
+ const seen={};scenes=scenes.filter(s=>{
+  if(seen[s.number])return false;seen[s.number]=true;return true;
+ }).sort((a,b)=>a.number-b.number);
+
+ document.getElementById('sceneList').value=scenes.map(s=>
+  'Scene '+s.number+': '+s.description
+ ).join('\n\n');
+
+ buildCues();
+ return scenes;
+}
+
+function buildCues(){
+ cues=[{time:0,type:'intro'}];
+ if(topicTime!==null)cues.push({time:topicTime,type:'topic'});
+ const total=voiceBuffer?voiceBuffer.duration:20;
+ scenes.forEach((s,i)=>{
+  let time=cueTimes[s.number];
+  if(time===undefined)time=total*(i+1)/(scenes.length+1);
+  cues.push({time:time,type:'scene',number:s.number});
+ });
+ cues.sort((a,b)=>a.time-b.time);
+}
+
+function loadImage(url){
+ return new Promise((resolve,reject)=>{
+  const img=new Image();img.crossOrigin='anonymous';
+  const timer=setTimeout(()=>reject(new Error('timeout')),90000);
+  img.onload=()=>{clearTimeout(timer);resolve(img);};
+  img.onerror=()=>{clearTimeout(timer);reject(new Error('failed'));};
+  img.src=url;
+ });
+}
+
+async function generateFromVoice(){
+ parseScenes();
+ if(!scenes.length){
+  alert('No scene found. In your voice say: Scene one, then describe the picture.');
+  return;
+ }
+ ready=false;sceneImages={};
+ for(const scene of scenes){
+  document.getElementById('status').textContent='Generating Scene '+scene.number+' picture: '+scene.description;
+  const prompt=scene.description+', topic: '+document.getElementById('topic').value+
+   ', beautiful realistic cartoon, smart mature cartoon that looks like a real picture, photorealistic 3D cartoon, cinematic, adults, highly detailed, realistic faces and environment, not childish, no text, no words, no watermark';
+  const seed=Math.floor(Math.random()*999999)+scene.number;
+  const url='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=1280&height=720&seed='+seed+'&nologo=true';
+  try{
+   sceneImages[scene.number]=await loadImage(url);
+  }catch(e){
+   document.getElementById('status').textContent='Scene '+scene.number+' failed or took too long. Tap Generate Pictures From My Voice again.';
+   return;
+  }
+ }
+ ready=true;start=Date.now();buildCues();
+ document.getElementById('status').textContent='✅ All pictures generated from your voice. Preview the video.';
+}
+
 function drawCover(img,zoom,xMove,yMove){
  const scale=Math.max(1280/img.width,720/img.height)*zoom;
  const w=img.width*scale,h=img.height*scale;
  ctx.drawImage(img,(1280-w)/2+xMove,(720-h)/2+yMove,w,h);
-}
-function roundRect(x,y,w,h,r){
- ctx.beginPath();
- ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
- ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
 }
 function wrapText(text,x,y,maxWidth,lineHeight){
  const words=text.split(' ');let line='',yy=y;
@@ -273,9 +247,8 @@ function wrapText(text,x,y,maxWidth,lineHeight){
  }
  if(line)ctx.fillText(line,x,yy);
 }
-
 function currentCue(t){
- let current=cues[0]||{type:'presenter',time:0};
+ let current=cues[0]||{type:'intro',time:0};
  for(const cue of cues)if(t>=cue.time)current=cue;
  return current;
 }
@@ -285,25 +258,19 @@ function draw(){
  const total=voiceBuffer?voiceBuffer.duration:20;
  const t=playing?Math.min((Date.now()-start)/1000,total):((Date.now()-start)/1000)%total;
  const cue=currentCue(t);
- const cueAge=t-cue.time;
- const fade=Math.min(1,cueAge/0.45);
-
+ const age=t-cue.time;
  ctx.fillStyle='#000';ctx.fillRect(0,0,1280,720);
- ctx.save();ctx.globalAlpha=fade;
+ ctx.save();ctx.globalAlpha=Math.min(1,age/0.45);
 
- if(cue.type=='presenter'){
-  if(myPhoto){
-   drawCover(myPhoto,1.03+Math.sin(t*1.4)*0.012,0,Math.sin(t*2.4)*7);
-  }else{
-   ctx.fillStyle='#1e3a8a';ctx.fillRect(0,0,1280,720);
-   ctx.fillStyle='white';ctx.font='bold 52px Arial';ctx.textAlign='center';
-   ctx.fillText('Upload your photo',640,360);
-  }
-  ctx.fillStyle='rgba(0,0,0,.72)';roundRect(55,565,720,105,22);ctx.fill();
-  ctx.fillStyle='#ffd700';ctx.font='bold 48px Arial';ctx.textAlign='left';
-  ctx.fillText(nameInput.value.trim()||'Welcome',90,630);
-  ctx.fillStyle='white';ctx.font='30px Arial';
-  ctx.fillText('🎙️ Podcast Host',92,662);
+ if(cue.type=='intro'){
+  const grad=ctx.createLinearGradient(0,0,1280,720);
+  grad.addColorStop(0,'#0f172a');grad.addColorStop(1,'#7c2d12');
+  ctx.fillStyle=grad;ctx.fillRect(0,0,1280,720);
+  ctx.font='110px Arial';ctx.textAlign='center';ctx.fillText('🎙️',640,250);
+  ctx.fillStyle='#ffd700';ctx.font='bold 58px Arial';
+  ctx.fillText('Welcome Guys',640,380);
+  ctx.fillStyle='white';ctx.font='bold 64px Arial';
+  ctx.fillText(nameInput.value.trim()||'My Podcast',640,470);
  }
  else if(cue.type=='topic'){
   const grad=ctx.createLinearGradient(0,0,1280,720);
@@ -313,20 +280,16 @@ function draw(){
   ctx.fillText('OUR TOPIC TODAY IS',640,210);
   ctx.fillStyle='white';ctx.font='bold 76px Arial';
   wrapText(document.getElementById('topic').value||'Educational Topic',640,330,1050,88);
-  ctx.font='34px Arial';ctx.fillStyle='#e5e7eb';
-  ctx.fillText('with '+(nameInput.value.trim()||'your host'),640,590);
  }
  else if(cue.type=='scene'){
-  const img=sceneImages[cue.index];
+  const img=sceneImages[cue.number];
   if(img){
-   const loop=(cueAge%6)/6;
-   const zoom=1.04+loop*0.13;
-   const xMove=Math.sin(loop*Math.PI*2)*26;
-   drawCover(img,zoom,xMove,Math.cos(loop*Math.PI*2)*10);
+   const loop=(age%6)/6;
+   drawCover(img,1.04+loop*0.13,Math.sin(loop*Math.PI*2)*26,Math.cos(loop*Math.PI*2)*10);
   }else{
    ctx.fillStyle='#334155';ctx.fillRect(0,0,1280,720);
-   ctx.fillStyle='white';ctx.font='bold 48px Arial';ctx.textAlign='center';
-   ctx.fillText('Generate Scene '+(cue.index+1)+' picture first',640,360);
+   ctx.fillStyle='white';ctx.font='bold 46px Arial';ctx.textAlign='center';
+   ctx.fillText('Generating Scene '+cue.number+' picture...',640,360);
   }
  }
  ctx.restore();
@@ -336,7 +299,7 @@ function draw(){
   ctx.fillStyle='#ffd700';ctx.fillRect(0,706,1280*(t/total),14);
  }
 }
-draw();updateCueText();
+draw();
 
 function fullscreen(){if(canvas.requestFullscreen)canvas.requestFullscreen();}
 
@@ -350,19 +313,17 @@ function playVoice(){
  source.start();voiceSource=source;
  return true;
 }
-
 function preview(){
- if(!ready){alert('Generate pictures first');return;}
+ if(!ready){alert('Generate pictures from your voice first');return;}
+ buildCues();
  if(!playVoice())return;
  playing=true;start=Date.now();
  setTimeout(()=>{playing=false;start=Date.now();},voiceBuffer.duration*1000);
 }
-
 function downloadVideo(){
- if(!ready){alert('Generate pictures first');return;}
- if(!myPhoto){alert('Upload your photo first');return;}
+ if(!ready){alert('Generate pictures from your voice first');return;}
  if(!voiceBuffer){alert('Record your voice first');return;}
- ensureAudio();
+ ensureAudio();buildCues();
  const seconds=voiceBuffer.duration;
  const stream=new MediaStream([...canvas.captureStream(30).getVideoTracks(),...audioDest.stream.getAudioTracks()]);
  const rec=new MediaRecorder(stream,{mimeType:'video/webm'});
@@ -371,7 +332,7 @@ function downloadVideo(){
  rec.onstop=function(){
   playing=false;start=Date.now();
   const url=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));
-  document.getElementById('download').innerHTML='<a href="'+url+'" download="my-smart-podcast-video.webm">⬇ Download Final Video</a>';
+  document.getElementById('download').innerHTML='<a href="'+url+'" download="voice-to-picture-video.webm">⬇ Download Final Video</a>';
   document.getElementById('status').textContent='✅ Final video ready';
  };
  rec.start();playing=true;start=Date.now();playVoice();
