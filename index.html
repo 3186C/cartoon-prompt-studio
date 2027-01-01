@@ -4,784 +4,263 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Olunga the Storyman | Olush & Hadish</title>
-
+<title>OLUNGA THE STORYMAN</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101323;color:white;font-family:Arial,sans-serif}
-header{text-align:center;padding:24px 12px;background:linear-gradient(120deg,#171c3b,#542b87)}
-header h1{color:#ffd45c;margin:0;font-size:28px}
-header p{color:#eee;margin-bottom:0}
-.container{max-width:1150px;margin:22px auto;padding:12px}
-.panel{background:#1d2238;border:1px solid #343b5c;border-radius:15px;padding:18px;margin-bottom:18px}
-h2{color:#ffd45c;margin-top:0}
-label{display:block;margin:13px 0 7px;font-weight:bold}
-input,select,textarea{width:100%;padding:12px;border-radius:8px;border:1px solid #555;background:#101323;color:white}
-textarea{min-height:75px;resize:vertical}
-button{border:0;border-radius:8px;padding:12px 16px;margin:5px;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.4;cursor:not-allowed}
-.primary{background:#ffd45c;color:#171717}
-.record{background:#e63946;color:white}
-.stop{background:#626b82;color:white}
-.secondary{background:#34405f;color:white}
-.danger{background:#8d2939;color:white}
-#stage{   width:100%;   background:linear-gradient(145deg,#071426,#101d35,#17233d);   border:2px solid #c49a45;   border-radius:16px;   overflow:hidden;   box-shadow:0 0 30px rgba(196,154,69,.2); }  #stage canvas{   display:block;   width:100%;   height:auto;   background:#071426; }
-canvas{display:block;width:100%;height:auto}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.controls{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
-.small{font-size:13px;color:#bbb;line-height:1.5}
-#status,#exportStatus{color:#ffd45c;margin-top:12px}
-.turn{background:#11182b;border:1px solid #424a68;padding:12px;border-radius:9px;margin:9px 0}
-.turn strong{color:#ffd45c}
-.turn p{margin:7px 0;line-height:1.4}
-.turn audio{width:100%}
-footer{text-align:center;padding:25px;background:#171c3b}
-footer h2{margin-bottom:5px}
-@media(max-width:650px){.row{grid-template-columns:1fr}header h1{font-size:22px}.panel{padding:13px}}
+body{
+ margin:0;
+ background:#080d19;
+ color:#fff;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:20px 25px;
+ background:#101a2d;
+ border-bottom:1px solid #263957;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+header h1{margin:0;color:#d9b45b;letter-spacing:2px;font-size:22px}
+header span{color:#9eb6d8;font-size:12px}
+main{padding:22px;max-width:1500px;margin:auto}
+.studio{
+ display:grid;
+ grid-template-columns:1fr 300px;
+ gap:20px;
+}
+.scene{
+ min-height:520px;
+ background:radial-gradient(ellipse at 50% 35%,#263e60,#111c30 55%,#080d19);
+ border:1px solid #334966;
+ border-radius:15px;
+ position:relative;
+ overflow:hidden;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+}
+.scene-label{
+ position:absolute;
+ top:20px;
+ left:22px;
+ color:#d9b45b;
+ letter-spacing:3px;
+ font-size:12px;
+}
+.scene-content{text-align:center;padding:25px}
+.scene-content h2{font-size:32px;margin:10px}
+.scene-content p{color:#b7c8df;line-height:1.7}
+.hosts{display:flex;justify-content:center;gap:35px;margin-top:45px}
+.host{
+ width:180px;
+ height:190px;
+ border-radius:90px 90px 25px 25px;
+ background:linear-gradient(145deg,#425e7e,#17283f);
+ border:2px solid #7892b5;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ flex-direction:column;
+ box-shadow:0 0 35px #3a6da044;
+}
+.host strong{font-size:23px;color:#fff}
+.host small{color:#d9b45b;margin-top:8px}
+.side{
+ background:#111c30;
+ border:1px solid #293e5d;
+ border-radius:15px;
+ padding:18px;
+}
+.side h3{color:#d9b45b;margin-top:0}
+.side button,.controls button{
+ width:100%;
+ padding:13px;
+ border:0;
+ border-radius:8px;
+ margin:7px 0;
+ cursor:pointer;
+ font-weight:bold;
+}
+.primary{background:#d9b45b;color:#111}
+.secondary{background:#263e60;color:white}
+.panel{
+ margin-top:20px;
+ background:#111c30;
+ border:1px solid #293e5d;
+ border-radius:15px;
+ padding:20px;
+}
+label{display:block;margin:12px 0 7px;color:#aebfda}
+input,textarea,select{
+ width:100%;
+ padding:12px;
+ background:#081323;
+ color:white;
+ border:1px solid #344c6d;
+ border-radius:7px;
+}
+textarea{min-height:90px;resize:vertical}
+.character-grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:15px;
+}
+.character-card{
+ background:#0b1526;
+ padding:17px;
+ border:1px solid #344c6d;
+ border-radius:12px;
+}
+.character-card h3{color:#d9b45b}
+.controls{display:flex;gap:12px}
+.controls button{flex:1}
+#status{color:#aebfda}
+@media(max-width:800px){
+ .studio{grid-template-columns:1fr}
+ .character-grid{grid-template-columns:1fr}
+ .scene{min-height:420px}
+ header{flex-direction:column;gap:10px}
+}
 </style>
 </head>
-
 <body>
+
 <header>
-<h1>🎬 OLUNGA THE STORYMAN</h1>
-<p>Every voice has a story. Every story comes alive.</p>
+ <h1>OLUNGA THE STORYMAN</h1>
+ <span>3D ANIMATION & PODCAST STUDIO</span>
 </header>
 
-<main class="container">
-<section class="panel">
-<h2>🎙️ Choose Your Podcast Studio</h2>
-<label>Studio design</label>
-<select id="studioDesign">
-<option value="studio1">Studio 1 — Blue Cinematic</option>
-<option value="studio2">Studio 2 — Warm Wooden</option>
-<option value="studio3">Studio 3 — Black and Gold</option>
-<option value="studio4">Studio 4 — Neon Blue</option>
-<option value="studio5">Studio 5 — Executive Broadcast</option>
-<option value="studio6">Studio 6 — African Podcast Studio</option>
-</select>
-</section>
-<section class="panel">
-<h2>🎭 THE STORY STAGE</h2>
-<p>Olush and Hadish stay together on stage. The camera highlights whoever is speaking.</p>
-<div id="stage">
-<canvas id="stageCanvas" width="960" height="540"></canvas>
-</div>
-<p id="stageStatus" class="small">Ready for your story.</p>
-</section>
+<main>
+ <div class="studio">
+  <section class="scene">
+   <div class="scene-label">MAIN PRODUCTION STAGE</div>
+   <div class="scene-content">
+    <h2>THE STORY STUDIO</h2>
+    <p>Your cinematic storytelling experience begins here.</p>
+    <div class="hosts">
+     <div class="host">
+      <strong>OLUSH</strong>
+      <small>MALE HOST</small>
+     </div>
+     <div class="host">
+      <strong>HADISH</strong>
+      <small>FEMALE HOST</small>
+     </div>
+    </div>
+   </div>
+  </section>
 
-<section class="panel">
-<h2>🌍 Choose Your Story Location</h2>
-<label>Background / Location</label>
-<select id="background">
-<option value="school">School compound</option>
-<option value="classroom">Classroom</option>
-<option value="living">Living room</option>
-<option value="village">Village</option>
-<option value="city">City</option>
-<option value="beach">Beach</option>
-<option value="countryside">Countryside</option>
-<option value="office">Office</option>
-<option value="hospital">Hospital</option>
-<option value="library">Library</option>
-<option value="restaurant">Restaurant</option>
-<option value="farm">Farm</option>
-<option value="stadium">Stadium</option>
-<option value="park">Park</option>
-<option value="mountain">Mountain</option>
-</select>
-</section>
+  <aside class="side">
+   <h3>STUDIO CONTROL</h3>
+   <label>Choose studio</label>
+   <select id="studio">
+    <option>Blue Cinematic</option>
+    <option>Luxury Wooden Studio</option>
+    <option>Black and Gold Studio</option>
+    <option>Neon Broadcast Studio</option>
+    <option>Executive Podcast Room</option>
+    <option>African Storytelling Studio</option>
+   </select>
+   <h3>VIDEO PRODUCTION</h3>
+   <button class="primary" id="previewBtn">PREVIEW STUDIO</button>
+   <button class="secondary" id="resetBtn">RESET STUDIO</button>
+   <p id="status">Studio ready.</p>
+  </aside>
+ </div>
 
-<section class="panel">
-<h2>👗 Dress Up Our Characters</h2>
-<p class="small">Choose their clothes before creating your conversation.</p>
-<div class="row">
-<div>
-<h3>👨 OLUSH</h3>
-<label>Olush's outfit</label>
-<select id="olushOutfit">
-<option value="casual">Casual clothes</option>
-<option value="school">School uniform</option>
-<option value="formal">Formal suit</option>
-<option value="traditional">Traditional African outfit</option>
-</select>
-</div>
-<div>
-<h3>👩 HADISH</h3>
-<label>Hadish's outfit</label>
-<select id="hadishOutfit">
-<option value="casual">Casual clothes</option>
-<option value="school">School uniform</option>
-<option value="formal">Formal outfit</option>
-<option value="traditional">Traditional African outfit</option>
-</select>
-</div>
-</div>
-<button class="primary" id="applyLooks">Apply Outfits</button>
-</section>
-
-<section class="panel">
-<section class="panel">   <h2>🎙️ RECORD YOUR CONVERSATION</h2>   <p class="small">Choose a character, select Question or Answer, then record their voice.</p>    <div class="row">     <div class="character-record">       <h2>👨 OLUSH</h2>       <p>Olush's recording controls</p>       <button class="primary" onclick="chooseDialogue('Olush','Question')">❓ ASK QUESTION</button>       <button class="secondary" onclick="chooseDialogue('Olush','Answer')">💬 GIVE ANSWER</button>     </div>      <div class="character-record">       <h2>👩 HADISH</h2>       <p>Hadish's recording controls</p>       <button class="primary" onclick="chooseDialogue('Hadish','Question')">❓ ASK QUESTION</button>       <button class="secondary" onclick="chooseDialogue('Hadish','Answer')">💬 GIVE ANSWER</button>     </div>   </div>    <div class="panel" style="background:#101323;margin-top:18px">     <h3 id="recordingFor">Select Olush or Hadish to begin</h3>      <label>Dialogue / Spoken words</label>     <textarea id="dialogueText" placeholder="Type what the character will say..."></textarea>      <label>Emotion</label>     <select id="emotion">       <option value="happy">😊 Happy</option>       <option value="sad">😢 Sad</option>       <option value="angry">😠 Angry</option>       <option value="surprised">😲 Surprised</option>       <option value="excited">🤩 Excited</option>       <option value="thoughtful">🤔 Thoughtful</option>       <option value="normal">😐 Normal</option>     </select>      <div class="controls">       <button class="record" id="recordBtn" style="font-size:18px;padding:18px 25px">🔴 START RECORDING</button>       <button class="stop" id="stopBtn" disabled>⏹ STOP</button>     </div>      <p id="status">Ready to record.</p>     <audio id="preview" controls style="display:none;width:100%"></audio>     <button class="primary" id="addTurn" disabled style="width:100%">➕ SAVE THIS DIALOGUE</button>   </div> </section>
-<p class="small">Record one line at a time. Choose who is speaking, write the words, select the emotion, then record.</p>
-
-<label>Who is speaking?</label>
-<select id="speaker">
-<option value="Olush">👨 Olush</option>
-<option value="Hadish">👩 Hadish</option>
-</select>
-
-<label>What should the character say?</label>
-<textarea id="dialogueText" placeholder="Type the words this character will say..."></textarea>
-
-<label>Emotion</label>
-<select id="emotion">
-<option value="happy">😊 Happy</option>
-<option value="sad">😢 Sad</option>
-<option value="angry">😠 Angry</option>
-<option value="surprised">😲 Surprised</option>
-<option value="excited">🤩 Excited</option>
-<option value="thoughtful">🤔 Thoughtful</option>
-<option value="normal">😐 Normal</option>
-</select>
-
-<div class="controls">
-<button class="record" id="recordBtn">🔴 Record This Line</button>
-<button class="stop" id="stopBtn" disabled>⏹ Stop Recording</button>
-</div>
-
-<p id="status">Ready to record a dialogue line.</p>
-<audio id="preview" controls style="display:none;width:100%"></audio>
-<button class="primary" id="addTurn" disabled>➕ Add Recorded Line to Conversation</button>
-</section>
-
-<section class="panel">
-<h2>📜 Your Conversation</h2>
-<p class="small">Your dialogue turns will appear here in the order you recorded them.</p>
-<div id="dialogueList"><p class="small">No dialogue lines added yet.</p></div>
-<button class="danger" id="clearTurns">Clear Conversation</button>
-</section>
-
-<section class="panel">
-<h2>🎵 Background Music</h2>
-<label>
-<input type="checkbox" id="musicEnabled" checked style="width:auto">
- Enable gentle background music in exported video
-</label>
-<label>Music volume</label>
-<input type="range" id="musicVolume" min="0" max="20" value="8">
-<p class="small">Dialogue recordings will be kept louder than the background music. This first version uses a gentle generated musical tone.</p>
-</section>
-
-<section class="panel">
-<h2>🎞️ Create Your Video</h2>
-<label>Story title</label>
-<input id="storyTitle" placeholder="Give your story a title">
-
-<button class="primary" id="exportBtn" style="width:100%;margin-top:15px">
-🎬 CREATE AND DOWNLOAD VIDEO
-</button>
-<p id="exportStatus">Your finished video will be exported as a WebM file.</p>
-</section>
-
+ <section class="panel">
+  <h2>CHARACTER RECORDING</h2>
+  <div class="character-grid">
+   <div class="character-card">
+    <h3>OLUSH</h3>
+    <button class="primary" onclick="selectHost('Olush','Question')">ASK QUESTION</button>
+    <button class="secondary" onclick="selectHost('Olush','Answer')">GIVE ANSWER</button>
+   </div>
+   <div class="character-card">
+    <h3>HADISH</h3>
+    <button class="primary" onclick="selectHost('Hadish','Question')">ASK QUESTION</button>
+    <button class="secondary" onclick="selectHost('Hadish','Answer')">GIVE ANSWER</button>
+   </div>
+  </div>
+  <h3 id="selected">Select a character to begin</h3>
+  <label>Dialogue</label>
+  <textarea id="dialogue" placeholder="Write the character's words..."></textarea>
+  <div class="controls">
+   <button class="primary" id="record">START RECORDING</button>
+   <button class="secondary" id="stop" disabled>STOP</button>
+  </div>
+  <p id="recordStatus">Waiting for recording.</p>
+ </section>
 </main>
 
-<footer>
-<h2>OLUSH & HADISH</h2>
-<p>Every voice has a story. Every story comes alive.</p>
-<p class="small">Created by Olunga the Storyman</p>
-</footer>
-
 <script>
-"use strict";
+let speaker="";
+let dialogueType="";
+let recorder=null;
+let microphone=null;
+let audioChunks=[];
 
-const canvas = document.getElementById("stageCanvas");
-const ctx = canvas.getContext("2d");
-const W = canvas.width;
-const H = canvas.height;
+function selectHost(name,type){
+ speaker=name;
+ dialogueType=type;
+ document.getElementById("selected").textContent=
+ name+" — "+type;
+ document.getElementById("recordStatus").textContent=
+ "Ready to record "+name+".";
+}
 
-let turns = [];
-let recording = false;
-let recorder = null;
-let microphone = null;
-let chunks = [];
-let previewBlob = null;
-let animationFrame = 0;
-let currentSpeaker = "none";
-let currentEmotion = "normal";
-let olushOutfit = "casual";
-let hadishOutfit = "casual";
-let cameraFocus = "none";
-
-const backgrounds = {
- school:["#8bc9ef","#6ca45e","#f0d49a"],
- classroom:["#d8c38d","#b48b54","#eadbb8"],
- living:["#d5a36d","#8b573b","#e7c69b"],
- village:["#9bd3ed","#79a65e","#c69a62"],
- city:["#8cc6e9","#64738c","#8b929f"],
- beach:["#65c8ed","#e9d18d","#f4df9e"],
- countryside:["#a7d6ed","#72a65e","#a6b66a"],
- office:["#a9c8d7","#7b8a9c","#b8b8ad"],
- hospital:["#b5e5ec","#e7eeee","#c4dfe0"],
- library:["#b5c5d4","#76513d","#b78d60"],
- restaurant:["#f2bd7c","#7c4431","#d99c64"],
- farm:["#9bd1eb","#72a04c","#a5a35a"],
- stadium:["#7fc2e8","#788c9b","#57975b"],
- park:["#9ed7ed","#69a75c","#8fbf6a"],
- mountain:["#9acbe5","#788b7c","#9da47b"]
+document.getElementById("record").onclick=async()=>{
+ if(!speaker){
+  alert("Select Olush or Hadish first.");
+  return;
+ }
+ try{
+  microphone=await navigator.mediaDevices.getUserMedia({audio:true});
+  audioChunks=[];
+  recorder=new MediaRecorder(microphone);
+  recorder.ondataavailable=e=>{
+   if(e.data.size>0)audioChunks.push(e.data);
+  };
+  recorder.onstop=()=>{
+   const audio=new Blob(audioChunks,{type:recorder.mimeType});
+   const url=URL.createObjectURL(audio);
+   const player=document.createElement("audio");
+   player.controls=true;
+   player.src=url;
+   document.getElementById("recordStatus").innerHTML=
+   "Recording saved. Listen below:";
+   document.getElementById("recordStatus").appendChild(player);
+   microphone.getTracks().forEach(t=>t.stop());
+  };
+  recorder.start();
+  document.getElementById("record").disabled=true;
+  document.getElementById("stop").disabled=false;
+  document.getElementById("recordStatus").textContent=
+  "Recording "+speaker+"...";
+ }catch(e){
+  document.getElementById("recordStatus").textContent=
+  "Microphone unavailable. Please allow microphone access.";
+ }
 };
 
-function drawBackground(){
-  const choice=document.getElementById("studioDesign").value;
-
-  const designs={
-    studio1:{wall:"#101c2d",panel:"#26364a",light:"#19baff",floor:"#101722",wood:"#543b2c"},
-    studio2:{wall:"#493326",panel:"#825d43",light:"#f4bd75",floor:"#30241d",wood:"#a87545"},
-    studio3:{wall:"#101014",panel:"#28252b",light:"#d6ad55",floor:"#17151a",wood:"#44352a"},
-    studio4:{wall:"#080e28",panel:"#17244c",light:"#00d9ff",floor:"#10152b",wood:"#303044"},
-    studio5:{wall:"#252b35",panel:"#414956",light:"#e3c17b",floor:"#202630",wood:"#604b38"},
-    studio6:{wall:"#30231d",panel:"#60412e",light:"#e5a34f",floor:"#211914",wood:"#80522f"}
-  };
-
-  const d=designs[choice];
-
-  // Studio wall
-  const wall=ctx.createLinearGradient(0,0,0,H);
-  wall.addColorStop(0,d.wall);
-  wall.addColorStop(1,d.panel);
-  ctx.fillStyle=wall;
-  ctx.fillRect(0,0,W,H);
-
-  // Acoustic wall panels
-  for(let x=0;x<W;x+=75){
-    ctx.fillStyle=d.panel;
-    ctx.fillRect(x,100,52,280);
-    ctx.fillStyle="rgba(0,0,0,.22)";
-    for(let y=110;y<375;y+=12){
-      ctx.fillRect(x+8,y,36,3);
-    }
-  }
-
-  // Studio lighting
-  const glow=ctx.createRadialGradient(480,100,10,480,100,430);
-  glow.addColorStop(0,d.light+"44");
-  glow.addColorStop(1,"transparent");
-  ctx.fillStyle=glow;
-  ctx.fillRect(0,0,W,430);
-
-  // LED wall borders
-  ctx.strokeStyle=d.light;
-  ctx.lineWidth=5;
-  ctx.strokeRect(25,105,910,270);
-
-  // Floating shelves
-  ctx.fillStyle=d.wood;
-  ctx.fillRect(55,185,180,12);
-  ctx.fillRect(725,185,180,12);
-  ctx.fillRect(55,265,180,10);
-  ctx.fillRect(725,265,180,10);
-
-  // Books and studio decorations
-  for(let i=0;i<4;i++){
-    ctx.fillStyle=["#b46a43","#d0a14e","#506d7c","#9a604b"][i];
-    ctx.fillRect(75+i*30,145,20,38);
-    ctx.fillRect(745+i*30,145,20,38);
-  }
-
-  // Plant decorations
-  ctx.fillStyle="#73513a";
-  ctx.fillRect(855,145,35,40);
-  ctx.strokeStyle="#4f9a63";
-  ctx.lineWidth=7;
-  ctx.beginPath();
-  ctx.moveTo(872,145);
-  ctx.lineTo(850,115);
-  ctx.moveTo(872,145);
-  ctx.lineTo(890,105);
-  ctx.moveTo(872,145);
-  ctx.lineTo(875,100);
-  ctx.stroke();
-
-  // Studio title
-  ctx.textAlign="center";
-  ctx.fillStyle=d.light;
-  ctx.font="bold 27px Georgia";
-  ctx.fillText("OLUNGA THE STORYMAN",480,65);
-  ctx.fillStyle="#ffffff";
-  ctx.font="italic 14px Arial";
-  ctx.fillText("EVERY VOICE HAS A STORY",480,88);
-
-  // Floor
-  const floor=ctx.createLinearGradient(0,380,0,H);
-  floor.addColorStop(0,d.wood);
-  floor.addColorStop(1,d.floor);
-  ctx.fillStyle=floor;
-  ctx.fillRect(0,380,W,160);
-
-  // Podcast table
-  ctx.fillStyle=d.wood;
-  ctx.beginPath();
-  ctx.roundRect(120,405,720,38,10);
-  ctx.fill();
-
-  ctx.fillStyle=d.light;
-  ctx.fillRect(120,405,720,4);
-
-  // Table legs
-  ctx.fillStyle="#101014";
-  ctx.fillRect(165,438,20,100);
-  ctx.fillRect(775,438,20,100);
-
-  // Drink
-  ctx.fillStyle="rgba(220,230,240,.75)";
-  ctx.beginPath();
-  ctx.roundRect(760,350,32,50,6);
-  ctx.fill();
-
-  // Microphone stand
-  ctx.strokeStyle="#17191f";
-  ctx.lineWidth=9;
-  ctx.beginPath();
-  ctx.moveTo(480,400);
-  ctx.lineTo(480,300);
-  ctx.lineTo(520,270);
-  ctx.stroke();
-
-  // Microphone
-  ctx.fillStyle="#080a10";
-  ctx.beginPath();
-  ctx.roundRect(500,245,28,55,12);
-  ctx.fill();
-
-  ctx.strokeStyle=d.light;
-  ctx.lineWidth=2;
-  ctx.strokeRect(505,253,18,38);
-}
-
-function outfitColor(style, female){
- if(style==="school")return female?"#8c3e9e":"#244d89";
- if(style==="formal")return female?"#7e2857":"#202b4d";
- if(style==="traditional")return female?"#d18a24":"#bd552b";
- return female?"#9d4c88":"#e18427";
-}
-
-function drawCharacter(name,x,focus,style){
- const female=name==="Hadish";
- const speaking=currentSpeaker===name;
- const t=animationFrame;
- const bounce=speaking?Math.sin(t*.15)*3:Math.sin(t*.04)*2;
- const scale=focus?1.12:0.91;
- ctx.save();
- ctx.translate(x,420-bounce);
- ctx.scale(scale,scale);
-
- // Shadow
- ctx.fillStyle="rgba(0,0,0,.22)";
- ctx.beginPath();ctx.ellipse(0,5,65,13,0,0,Math.PI*2);ctx.fill();
-
- // Legs
- ctx.strokeStyle="#292b36";ctx.lineWidth=20;ctx.lineCap="round";
- ctx.beginPath();ctx.moveTo(-17,-100);ctx.lineTo(-22,-12);ctx.stroke();
- ctx.beginPath();ctx.moveTo(17,-100);ctx.lineTo(24,-12);ctx.stroke();
-
- // Shoes
- ctx.fillStyle="#29252a";
- ctx.fillRect(-43,-15,35,13);ctx.fillRect(12,-15,35,13);
-
- // Body
- ctx.fillStyle=outfitColor(style,female);
- ctx.beginPath();ctx.roundRect(-44,-235,88,135,18);ctx.fill();
-
- if(style==="traditional"){
-   ctx.strokeStyle="#ffd45c";ctx.lineWidth=7;
-   ctx.beginPath();ctx.moveTo(-35,-220);ctx.lineTo(35,-120);ctx.stroke();
+document.getElementById("stop").onclick=()=>{
+ if(recorder&&recorder.state==="recording"){
+  recorder.stop();
+  document.getElementById("record").disabled=false;
+  document.getElementById("stop").disabled=true;
  }
- if(style==="school"){
-   ctx.fillStyle="#fff";
-   ctx.fillRect(-12,-225,24,60);
- }
- if(style==="formal"){
-   ctx.fillStyle="#fff";
-   ctx.beginPath();ctx.moveTo(-12,-230);ctx.lineTo(0,-190);ctx.lineTo(12,-230);ctx.fill();
- }
+};
 
- // Arms
- ctx.strokeStyle=female?"#995d43":"#a96747";
- ctx.lineWidth=17;
- ctx.beginPath();ctx.moveTo(-38,-220);ctx.lineTo(-58,-140);ctx.stroke();
- ctx.beginPath();ctx.moveTo(38,-220);
- ctx.lineTo(speaking?55:58,speaking?-165:-140);ctx.stroke();
+document.getElementById("previewBtn").onclick=()=>{
+ document.getElementById("status").textContent=
+ "Studio preview selected.";
+};
 
- // Neck
- ctx.fillStyle=female?"#a96b50":"#a96747";
- ctx.fillRect(-13,-260,26,35);
-
- // Head
- ctx.fillStyle=female?"#9c624a":"#a96747";
- ctx.beginPath();ctx.ellipse(0,-300,48,58,0,0,Math.PI*2);ctx.fill();
-
- // Hair
- ctx.fillStyle=female?"#17121a":"#211813";
- if(female){
-   ctx.beginPath();ctx.ellipse(0,-323,52,52,0,Math.PI,Math.PI*2);ctx.fill();
-   ctx.fillRect(-48,-325,14,75);ctx.fillRect(34,-325,14,75);
- }else{
-   ctx.beginPath();ctx.arc(0,-330,45,Math.PI,Math.PI*2);ctx.fill();
-   ctx.fillRect(-43,-333,86,17);
- }
-
- // Eyes
- ctx.fillStyle="white";
- ctx.beginPath();ctx.arc(-17,-305,8,0,Math.PI*2);ctx.arc(17,-305,8,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="#171717";
- ctx.beginPath();ctx.arc(-17,-305,3.5,0,Math.PI*2);ctx.arc(17,-305,3.5,0,Math.PI*2);ctx.fill();
-
- // Emotion
- ctx.strokeStyle="#5d3028";ctx.lineWidth=3;
- ctx.beginPath();
- if(currentEmotion==="sad" && speaking){
-   ctx.arc(0,-278,14,Math.PI,Math.PI*2);
- }else if(currentEmotion==="angry" && speaking){
-   ctx.moveTo(-27,-322);ctx.lineTo(-10,-316);
-   ctx.moveTo(10,-316);ctx.lineTo(27,-322);
-   ctx.arc(0,-278,13,Math.PI,Math.PI*2);
- }else if(currentEmotion==="surprised" && speaking){
-   ctx.arc(0,-282,7,0,Math.PI*2);
- }else if(speaking){
-   ctx.arc(0,-288,13,0,Math.PI);
- }else{
-   ctx.arc(0,-290,13,0.2,Math.PI-0.2);
- }
- ctx.stroke();
-
- // Name label
- ctx.fillStyle="#11182b";
- ctx.fillRect(-52,-390,104,25);
- ctx.fillStyle="#ffd45c";
- ctx.font="bold 15px Arial";
- ctx.textAlign="center";
- ctx.fillText(name.toUpperCase(),0,-372);
-
- // Speaker highlight
- if(speaking){
-   ctx.strokeStyle="#ffd45c";ctx.lineWidth=4;
-   ctx.beginPath();ctx.ellipse(0,-205,62,200,0,0,Math.PI*2);ctx.stroke();
- }
- ctx.restore();
-}
-
-function drawSpeech(){
- const turn=turns.length ? turns[turns.length-1] : null;
- if(!turn || !turn.text)return;
- if(currentSpeaker==="none")return;
- ctx.fillStyle="rgba(17,24,43,.9)";
- ctx.beginPath();ctx.roundRect(250,20,460,85,15);ctx.fill();
- ctx.fillStyle="#fff";ctx.font="20px Arial";ctx.textAlign="center";
- const words=turn.text.slice(0,65)+(turn.text.length>65?"...":"");
- ctx.fillText(words,480,70);
-}
-
-function render(){
- animationFrame++;
- drawBackground();
- const focus=currentSpeaker;
- drawCharacter("Olush",330,focus==="Olush",olushOutfit);
- drawCharacter("Hadish",650,focus==="Hadish",hadishOutfit);
- drawSpeech();
-
- ctx.fillStyle="rgba(10,12,25,.75)";
- ctx.fillRect(10,500,940,30);
- ctx.fillStyle="#ffd45c";
- ctx.font="bold 16px Arial";
- ctx.textAlign="center";
- ctx.fillText("OLUSH & HADISH  •  OLUNGA THE STORYMAN",480,521);
-
- requestAnimationFrame(render);
-}
-render();
-
-document.getElementById("background").addEventListener("change",()=>{
- document.getElementById("stageStatus").textContent=
- "Location: "+document.getElementById("background").selectedOptions[0].text;
-});
-
-document.getElementById("applyLooks").addEventListener("click",()=>{
- olushOutfit=document.getElementById("olushOutfit").value;
- hadishOutfit=document.getElementById("hadishOutfit").value;
- document.getElementById("stageStatus").textContent="Olush and Hadish are dressed and ready!";
-});
-
-function updateList(){
- const list=document.getElementById("dialogueList");
- list.innerHTML="";
- if(!turns.length){
-   list.innerHTML='<p class="small">No dialogue lines added yet.</p>';
-   return;
- }
- turns.forEach((turn,index)=>{
-   const box=document.createElement("div");
-   box.className="turn";
-   const heading=document.createElement("strong");
-   heading.textContent=(index+1)+". "+turn.speaker+" — "+turn.emotion;
-   const words=document.createElement("p");
-   words.textContent=turn.text;
-   const audio=document.createElement("audio");
-   audio.controls=true;
-   audio.src=URL.createObjectURL(turn.audio);
-   const remove=document.createElement("button");
-   remove.className="danger";
-   remove.textContent="Remove line";
-   remove.addEventListener("click",()=>{
-     turns.splice(index,1);
-     updateList();
-   });
-   box.append(heading,words,audio,remove);
-   list.appendChild(box);
- });
-}
-
-const recordBtn=document.getElementById("recordBtn");
-const stopBtn=document.getElementById("stopBtn");
-const addTurn=document.getElementById("addTurn");
-const status=document.getElementById("status");
-const preview=document.getElementById("preview");
-
-recordBtn.addEventListener("click",async()=>{
- if(!navigator.mediaDevices || !window.MediaRecorder){
-   status.textContent="Your browser does not support audio recording.";
-   return;
- }
- try{
-   microphone=await navigator.mediaDevices.getUserMedia({audio:true});
-   chunks=[];
-   const options={};
-   if(MediaRecorder.isTypeSupported("audio/webm;codecs=opus")){
-     options.mimeType="audio/webm;codecs=opus";
-   }
-   recorder=new MediaRecorder(microphone,options);
-   recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-   recorder.onstop=()=>{
-     previewBlob=new Blob(chunks,{type:recorder.mimeType||"audio/webm"});
-     preview.src=URL.createObjectURL(previewBlob);
-     preview.style.display="block";
-     addTurn.disabled=false;
-     microphone.getTracks().forEach(track=>track.stop());
-     status.textContent="Recording complete. Listen, then add this line.";
-   };
-   recorder.start();
-   recording=true;
-   recordBtn.disabled=true;
-   stopBtn.disabled=false;
-   addTurn.disabled=true;
-   currentSpeaker=document.getElementById("speaker").value;
-   currentEmotion=document.getElementById("emotion").value;
-   document.getElementById("stageStatus").textContent=
-     currentSpeaker+" is speaking with "+currentEmotion+" emotion.";
-   status.textContent="🔴 Recording "+currentSpeaker+"'s dialogue...";
- }catch(error){
-   status.textContent="Microphone permission was not granted. Please allow microphone access.";
- }
-});
-
-stopBtn.addEventListener("click",()=>{
- if(recorder && recorder.state==="recording"){
-   recorder.stop();
-   recording=false;
-   recordBtn.disabled=false;
-   stopBtn.disabled=true;
- }
-});
-
-addTurn.addEventListener("click",()=>{
- const text=document.getElementById("dialogueText").value.trim();
- if(!previewBlob || !text){
-   alert("Please enter the dialogue and record the line first.");
-   return;
- }
- turns.push({
-   speaker:document.getElementById("speaker").value,
-   emotion:document.getElementById("emotion").value,
-   text,
-   audio:previewBlob
- });
- currentSpeaker=document.getElementById("speaker").value;
- currentEmotion=document.getElementById("emotion").value;
- updateList();
- document.getElementById("dialogueText").value="";
- preview.style.display="none";
- previewBlob=null;
- addTurn.disabled=true;
- status.textContent="Dialogue line added. You can record the next speaker.";
-});
-
-document.getElementById("clearTurns").addEventListener("click",()=>{
- if(!confirm("Clear all dialogue lines?"))return;
- turns=[];
- currentSpeaker="none";
- updateList();
-});
-
-async function exportVideo(){
- if(!turns.length){
-   alert("Please record and add at least one dialogue line first.");
-   return;
- }
- const button=document.getElementById("exportBtn");
- const message=document.getElementById("exportStatus");
- button.disabled=true;
- message.textContent="Preparing your video...";
-
- let audioContext;
- let destination;
- let musicOscillator;
- let musicGain;
- let stream;
- let videoRecorder;
-
- try{
-   audioContext=new (window.AudioContext||window.webkitAudioContext)();
-   await audioContext.resume();
-   destination=audioContext.createMediaStreamDestination();
-
-   if(document.getElementById("musicEnabled").checked){
-     musicOscillator=audioContext.createOscillator();
-     musicGain=audioContext.createGain();
-     musicOscillator.type="sine";
-     musicOscillator.frequency.value=220;
-     musicGain.gain.value=Number(document.getElementById("musicVolume").value)/1000;
-     musicOscillator.connect(musicGain);
-     musicGain.connect(destination);
-     musicOscillator.start();
-   }
-
-   stream=canvas.captureStream(30);
-   destination.stream.getAudioTracks().forEach(track=>stream.addTrack(track));
-
-   let mime="video/webm;codecs=vp9,opus";
-   if(!MediaRecorder.isTypeSupported(mime))mime="video/webm;codecs=vp8,opus";
-   if(!MediaRecorder.isTypeSupported(mime))mime="video/webm";
-
-   const outputChunks=[];
-   videoRecorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:3500000});
-   videoRecorder.ondataavailable=e=>{if(e.data.size)outputChunks.push(e.data)};
-
-   const finished=new Promise(resolve=>{
-     videoRecorder.onstop=()=>resolve(new Blob(outputChunks,{type:videoRecorder.mimeType}));
-   });
-
-   videoRecorder.start(500);
-   const title=document.getElementById("storyTitle").value.trim()||"Olush and Hadish Story";
-   const audioBuffers=[];
-
-   for(let i=0;i<turns.length;i++){
-     const turn=turns[i];
-     currentSpeaker=turn.speaker;
-     currentEmotion=turn.emotion;
-     message.textContent="Creating dialogue line "+(i+1)+" of "+turns.length+"...";
-     const arrayBuffer=await turn.audio.arrayBuffer();
-     const decoded=await audioContext.decodeAudioData(arrayBuffer);
-     audioBuffers.push(decoded);
-
-     const source=audioContext.createBufferSource();
-     source.buffer=decoded;
-     source.connect(destination);
-     source.start();
-     await new Promise(resolve=>{
-       source.onended=resolve;
-     });
-     await new Promise(resolve=>setTimeout(resolve,500));
-   }
-
-   currentSpeaker="none";
-   currentEmotion="normal";
-   await new Promise(resolve=>setTimeout(resolve,800));
-   videoRecorder.stop();
-   const blob=await finished;
-
-   if(musicOscillator)musicOscillator.stop();
-   stream.getTracks().forEach(track=>track.stop());
-   destination.stream.getTracks().forEach(track=>track.stop());
-   await audioContext.close();
-
-   const url=URL.createObjectURL(blob);
-   const link=document.createElement("a");
-   link.href=url;
-   link.download=title.replace(/[^a-z0-9]/gi,"_")+".webm";
-   document.body.appendChild(link);
-   link.click();
-   link.remove();
-   setTimeout(()=>URL.revokeObjectURL(url),60000);
-   message.textContent="Your video has been created and downloaded!";
- }catch(error){
-   console.error(error);
-   if(videoRecorder && videoRecorder.state==="recording")videoRecorder.stop();
-   if(stream)stream.getTracks().forEach(track=>track.stop());
-   if(audioContext && audioContext.state!=="closed")await audioContext.close();
-   message.textContent="Video export failed. Please try again using Chrome.";
- }finally{
-   button.disabled=false;
- }
-}
-
-document.getElementById("exportBtn").addEventListener("click",exportVideo);
+document.getElementById("resetBtn").onclick=()=>{
+ document.getElementById("studio").selectedIndex=0;
+ document.getElementById("status").textContent="Studio reset.";
+};
 </script>
 </body>
-</html>#stage{
-  width:100%;
-  background:linear-gradient(145deg,#071426,#101d35,#17233d);
-  border:2px solid #c49a45;
-  border-radius:16px;
-  overflow:hidden;
-  box-shadow:0 0 30px rgba(196,154,69,.2);
-}
-
-#stage canvas{
-  display:block;
-  width:100%;
-  height:auto;
-  background:#071426;
-}<section class="panel">
-  <h2>🎙️ RECORD YOUR CONVERSATION</h2>
-  <p class="small">Choose a character, select Question or Answer, then record their voice.</p>
-
-  <div class="row">
-    <div class="character-record">
-      <h2>👨 OLUSH</h2>
-      <p>Olush's recording controls</p>
-      <button class="primary" onclick="chooseDialogue('Olush','Question')">❓ ASK QUESTION</button>
-      <button class="secondary" onclick="chooseDialogue('Olush','Answer')">💬 GIVE ANSWER</button>
-    </div>
-
-    <div class="character-record">
-      <h2>👩 HADISH</h2>
-      <p>Hadish's recording controls</p>
-      <button class="primary" onclick="chooseDialogue('Hadish','Question')">❓ ASK QUESTION</button>
-      <button class="secondary" onclick="chooseDialogue('Hadish','Answer')">💬 GIVE ANSWER</button>
-    </div>
-  </div>
-
-  <div class="panel" style="background:#101323;margin-top:18px">
-    <h3 id="recordingFor">Select Olush or Hadish to begin</h3>
-
-    <label>Dialogue / Spoken words</label>
-    <textarea id="dialogueText" placeholder="Type what the character will say..."></textarea>
-
-    <label>Emotion</label>
-    <select id="emotion">
-      <option value="happy">😊 Happy</option>
-      <option value="sad">😢 Sad</option>
-      <option value="angry">😠 Angry</option>
-      <option value="surprised">😲 Surprised</option>
-      <option value="excited">🤩 Excited</option>
-      <option value="thoughtful">🤔 Thoughtful</option>
-      <option value="normal">😐 Normal</option>
-    </select>
-
-    <div class="controls">
-      <button class="record" id="recordBtn" style="font-size:18px;padding:18px 25px">🔴 START RECORDING</button>
-      <button class="stop" id="stopBtn" disabled>⏹ STOP</button>
-    </div>
-
-    <p id="status">Ready to record.</p>
-    <audio id="preview" controls style="display:none;width:100%"></audio>
-    <button class="primary" id="addTurn" disabled style="width:100%">➕ SAVE THIS DIALOGUE</button>
-  </div>
-</section>
+</html>
