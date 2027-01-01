@@ -25,7 +25,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .stop{background:#626b82;color:white}
 .secondary{background:#34405f;color:white}
 .danger{background:#8d2939;color:white}
-#stage{width:100%;background:#111;border-radius:12px;overflow:hidden}
+#stage{   width:100%;   background:linear-gradient(145deg,#071426,#101d35,#17233d);   border:2px solid #c49a45;   border-radius:16px;   overflow:hidden;   box-shadow:0 0 30px rgba(196,154,69,.2); }  #stage canvas{   display:block;   width:100%;   height:auto;   background:#071426; }
 canvas{display:block;width:100%;height:auto}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .controls{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
@@ -644,4 +644,18 @@ async function exportVideo(){
 document.getElementById("exportBtn").addEventListener("click",exportVideo);
 </script>
 </body>
-</html>
+</html>#stage{
+  width:100%;
+  background:linear-gradient(145deg,#071426,#101d35,#17233d);
+  border:2px solid #c49a45;
+  border-radius:16px;
+  overflow:hidden;
+  box-shadow:0 0 30px rgba(196,154,69,.2);
+}
+
+#stage canvas{
+  display:block;
+  width:100%;
+  height:auto;
+  background:#071426;
+}
