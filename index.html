@@ -230,61 +230,130 @@ const backgrounds = {
 };
 
 function drawBackground(){
- const name=document.getElementById("background").value;
- const c=backgrounds[name] || backgrounds.school;
- const sky=ctx.createLinearGradient(0,0,0,H);
- sky.addColorStop(0,c[0]);
- sky.addColorStop(1,"#e5e2d2");
- ctx.fillStyle=sky;
- ctx.fillRect(0,0,W,H);
+  const choice=document.getElementById("studioDesign").value;
 
- if(name==="beach"){
-   ctx.fillStyle="#40a8cb";
-   ctx.fillRect(0,300,W,120);
-   ctx.fillStyle=c[1];
-   ctx.fillRect(0,410,W,130);
- } else if(name==="city" || name==="office"){
-   for(let x=20;x<W;x+=115){
-     let h=120+(x%4)*25;
-     ctx.fillStyle="#59647a";
-     ctx.fillRect(x,390-h,85,h);
-     ctx.fillStyle="#f6d98a";
-     for(let y=410-h;y<380;y+=30)for(let z=x+12;z<x+75;z+=25)
-       ctx.fillRect(z,y,12,15);
-   }
-   ctx.fillStyle=c[2];ctx.fillRect(0,420,W,120);
- } else if(name==="classroom" || name==="library"){
-   ctx.fillStyle="#d8d2b9";ctx.fillRect(0,0,W,420);
-   ctx.fillStyle="#39745a";ctx.fillRect(230,70,500,190);
-   ctx.fillStyle="#fff";ctx.font="bold 28px Arial";
-   ctx.fillText(name==="library"?"READING CORNER":"WELCOME TO OUR CLASS",280,120);
-   ctx.fillStyle="#98734e";ctx.fillRect(0,420,W,120);
-   for(let x=80;x<900;x+=180){
-     ctx.fillStyle="#76533a";ctx.fillRect(x,345,115,60);
-   }
- } else {
-   ctx.fillStyle=c[1];
-   ctx.beginPath();ctx.moveTo(0,365);
-   ctx.quadraticCurveTo(220,230,440,365);
-   ctx.quadraticCurveTo(700,240,960,355);
-   ctx.lineTo(960,540);ctx.lineTo(0,540);ctx.fill();
-   ctx.fillStyle=c[2];ctx.fillRect(0,425,W,115);
-   if(name==="mountain"){
-     ctx.fillStyle="#758a94";
-     ctx.beginPath();ctx.moveTo(80,400);ctx.lineTo(330,90);ctx.lineTo(570,400);ctx.fill();
-     ctx.beginPath();ctx.moveTo(430,400);ctx.lineTo(700,120);ctx.lineTo(960,400);ctx.fill();
-   }
-   if(name==="school"){
-     ctx.fillStyle="#d4a46c";ctx.fillRect(330,210,300,215);
-     ctx.fillStyle="#914f39";ctx.fillRect(300,185,360,35);
-     ctx.fillStyle="#83c6e8";ctx.fillRect(365,250,65,70);
-     ctx.fillRect(520,250,65,70);
-     ctx.fillStyle="#6b4833";ctx.fillRect(455,320,55,105);
-   }
- }
- // Sun
- ctx.fillStyle="#ffe99b";
- ctx.beginPath();ctx.arc(850,75,37,0,Math.PI*2);ctx.fill();
+  const designs={
+    studio1:{wall:"#101c2d",panel:"#26364a",light:"#19baff",floor:"#101722",wood:"#543b2c"},
+    studio2:{wall:"#493326",panel:"#825d43",light:"#f4bd75",floor:"#30241d",wood:"#a87545"},
+    studio3:{wall:"#101014",panel:"#28252b",light:"#d6ad55",floor:"#17151a",wood:"#44352a"},
+    studio4:{wall:"#080e28",panel:"#17244c",light:"#00d9ff",floor:"#10152b",wood:"#303044"},
+    studio5:{wall:"#252b35",panel:"#414956",light:"#e3c17b",floor:"#202630",wood:"#604b38"},
+    studio6:{wall:"#30231d",panel:"#60412e",light:"#e5a34f",floor:"#211914",wood:"#80522f"}
+  };
+
+  const d=designs[choice];
+
+  // Studio wall
+  const wall=ctx.createLinearGradient(0,0,0,H);
+  wall.addColorStop(0,d.wall);
+  wall.addColorStop(1,d.panel);
+  ctx.fillStyle=wall;
+  ctx.fillRect(0,0,W,H);
+
+  // Acoustic wall panels
+  for(let x=0;x<W;x+=75){
+    ctx.fillStyle=d.panel;
+    ctx.fillRect(x,100,52,280);
+    ctx.fillStyle="rgba(0,0,0,.22)";
+    for(let y=110;y<375;y+=12){
+      ctx.fillRect(x+8,y,36,3);
+    }
+  }
+
+  // Studio lighting
+  const glow=ctx.createRadialGradient(480,100,10,480,100,430);
+  glow.addColorStop(0,d.light+"44");
+  glow.addColorStop(1,"transparent");
+  ctx.fillStyle=glow;
+  ctx.fillRect(0,0,W,430);
+
+  // LED wall borders
+  ctx.strokeStyle=d.light;
+  ctx.lineWidth=5;
+  ctx.strokeRect(25,105,910,270);
+
+  // Floating shelves
+  ctx.fillStyle=d.wood;
+  ctx.fillRect(55,185,180,12);
+  ctx.fillRect(725,185,180,12);
+  ctx.fillRect(55,265,180,10);
+  ctx.fillRect(725,265,180,10);
+
+  // Books and studio decorations
+  for(let i=0;i<4;i++){
+    ctx.fillStyle=["#b46a43","#d0a14e","#506d7c","#9a604b"][i];
+    ctx.fillRect(75+i*30,145,20,38);
+    ctx.fillRect(745+i*30,145,20,38);
+  }
+
+  // Plant decorations
+  ctx.fillStyle="#73513a";
+  ctx.fillRect(855,145,35,40);
+  ctx.strokeStyle="#4f9a63";
+  ctx.lineWidth=7;
+  ctx.beginPath();
+  ctx.moveTo(872,145);
+  ctx.lineTo(850,115);
+  ctx.moveTo(872,145);
+  ctx.lineTo(890,105);
+  ctx.moveTo(872,145);
+  ctx.lineTo(875,100);
+  ctx.stroke();
+
+  // Studio title
+  ctx.textAlign="center";
+  ctx.fillStyle=d.light;
+  ctx.font="bold 27px Georgia";
+  ctx.fillText("OLUNGA THE STORYMAN",480,65);
+  ctx.fillStyle="#ffffff";
+  ctx.font="italic 14px Arial";
+  ctx.fillText("EVERY VOICE HAS A STORY",480,88);
+
+  // Floor
+  const floor=ctx.createLinearGradient(0,380,0,H);
+  floor.addColorStop(0,d.wood);
+  floor.addColorStop(1,d.floor);
+  ctx.fillStyle=floor;
+  ctx.fillRect(0,380,W,160);
+
+  // Podcast table
+  ctx.fillStyle=d.wood;
+  ctx.beginPath();
+  ctx.roundRect(120,405,720,38,10);
+  ctx.fill();
+
+  ctx.fillStyle=d.light;
+  ctx.fillRect(120,405,720,4);
+
+  // Table legs
+  ctx.fillStyle="#101014";
+  ctx.fillRect(165,438,20,100);
+  ctx.fillRect(775,438,20,100);
+
+  // Drink
+  ctx.fillStyle="rgba(220,230,240,.75)";
+  ctx.beginPath();
+  ctx.roundRect(760,350,32,50,6);
+  ctx.fill();
+
+  // Microphone stand
+  ctx.strokeStyle="#17191f";
+  ctx.lineWidth=9;
+  ctx.beginPath();
+  ctx.moveTo(480,400);
+  ctx.lineTo(480,300);
+  ctx.lineTo(520,270);
+  ctx.stroke();
+
+  // Microphone
+  ctx.fillStyle="#080a10";
+  ctx.beginPath();
+  ctx.roundRect(500,245,28,55,12);
+  ctx.fill();
+
+  ctx.strokeStyle=d.light;
+  ctx.lineWidth=2;
+  ctx.strokeRect(505,253,18,38);
 }
 
 function outfitColor(style, female){
